@@ -1,0 +1,243 @@
+import { useCallback } from 'react'
+import { useLocalStorage } from './useLocalStorage'
+import { DEMO_CLIENTS } from '../data/demoData'
+import type { Client } from '../types'
+import { generateId } from '../lib/utils'
+
+const STORAGE_KEY = 'teale_clients'
+
+export function useClients() {
+  const [clients, setClients] = useLocalStorage<Client[]>(STORAGE_KEY, DEMO_CLIENTS)
+
+  const getClient = useCallback(
+    (id: string) => clients.find((c) => c.id === id),
+    [clients]
+  )
+
+  const addClient = useCallback(
+    (data: Omit<Client, 'id' | 'historiqueSante' | 'opportunitesUpsell' | 'notes' | 'rdv' | 'kitsPartages' | 'ateliers'>) => {
+      const newClient: Client = {
+        ...data,
+        id: generateId(),
+        historiqueSante: [{ date: new Date().toISOString().split('T')[0], niveau: data.santeActuelle, commentaire: 'État initial' }],
+        opportunitesUpsell: [],
+        notes: [],
+        rdv: [],
+        kitsPartages: [],
+        ateliers: [],
+      }
+      setClients((prev) => [...prev, newClient])
+      return newClient
+    },
+    [setClients]
+  )
+
+  const updateClient = useCallback(
+    (id: string, data: Partial<Client>) => {
+      setClients((prev) => prev.map((c) => (c.id === id ? { ...c, ...data } : c)))
+    },
+    [setClients]
+  )
+
+  const deleteClient = useCallback(
+    (id: string) => {
+      setClients((prev) => prev.filter((c) => c.id !== id))
+    },
+    [setClients]
+  )
+
+  // ─── Sous-entités ──────────────────────────────────────────────────────────────
+
+  const addNote = useCallback(
+    (clientId: string, note: Omit<import('../types').Note, 'id'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, notes: [...c.notes, { ...note, id: generateId() }] }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const deleteNote = useCallback(
+    (clientId: string, noteId: string) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId ? { ...c, notes: c.notes.filter((n) => n.id !== noteId) } : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const addRdv = useCallback(
+    (clientId: string, rdv: Omit<import('../types').Rdv, 'id'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, rdv: [...c.rdv, { ...rdv, id: generateId() }] }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const updateRdv = useCallback(
+    (clientId: string, rdvId: string, data: Partial<import('../types').Rdv>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, rdv: c.rdv.map((r) => (r.id === rdvId ? { ...r, ...data } : r)) }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const deleteRdv = useCallback(
+    (clientId: string, rdvId: string) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId ? { ...c, rdv: c.rdv.filter((r) => r.id !== rdvId) } : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const addKit = useCallback(
+    (clientId: string, kit: Omit<import('../types').KitPartage, 'id'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, kitsPartages: [...c.kitsPartages, { ...kit, id: generateId() }] }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const deleteKit = useCallback(
+    (clientId: string, kitId: string) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId ? { ...c, kitsPartages: c.kitsPartages.filter((k) => k.id !== kitId) } : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const addAtelier = useCallback(
+    (clientId: string, atelier: Omit<import('../types').AtelierClient, 'id'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, ateliers: [...c.ateliers, { ...atelier, id: generateId() }] }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const updateAtelier = useCallback(
+    (clientId: string, atelierId: string, data: Partial<import('../types').AtelierClient>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, ateliers: c.ateliers.map((a) => (a.id === atelierId ? { ...a, ...data } : a)) }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const addSante = useCallback(
+    (clientId: string, sante: import('../types').HistoriqueSante) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? {
+                ...c,
+                santeActuelle: sante.niveau,
+                historiqueSante: [...c.historiqueSante, sante],
+              }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const addUpsell = useCallback(
+    (clientId: string, upsell: Omit<import('../types').OpportuniteUpsell, 'id'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, opportunitesUpsell: [...c.opportunitesUpsell, { ...upsell, id: generateId() }] }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const updateUpsell = useCallback(
+    (clientId: string, upsellId: string, data: Partial<import('../types').OpportuniteUpsell>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? {
+                ...c,
+                opportunitesUpsell: c.opportunitesUpsell.map((u) =>
+                  u.id === upsellId ? { ...u, ...data } : u
+                ),
+              }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const deleteUpsell = useCallback(
+    (clientId: string, upsellId: string) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, opportunitesUpsell: c.opportunitesUpsell.filter((u) => u.id !== upsellId) }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  return {
+    clients,
+    getClient,
+    addClient,
+    updateClient,
+    deleteClient,
+    addNote,
+    deleteNote,
+    addRdv,
+    updateRdv,
+    deleteRdv,
+    addKit,
+    deleteKit,
+    addAtelier,
+    updateAtelier,
+    addSante,
+    addUpsell,
+    updateUpsell,
+    deleteUpsell,
+  }
+}

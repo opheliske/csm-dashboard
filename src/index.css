@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 344 100% 70%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 214 32% 91%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 30% 90%;
+    --input: 214 32% 91%;
+    --ring: 344 100% 70%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 270 20% 12%;
+    --foreground: 213 31% 91%;
+    --card: 270 20% 15%;
+    --card-foreground: 213 31% 91%;
+    --popover: 270 20% 15%;
+    --popover-foreground: 213 31% 91%;
+    --primary: 344 100% 70%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 270 20% 20%;
+    --secondary-foreground: 213 31% 91%;
+    --muted: 270 20% 20%;
+    --muted-foreground: 215 16% 57%;
+    --accent: 270 20% 20%;
+    --accent-foreground: 213 31% 91%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 270 20% 22%;
+    --input: 270 20% 22%;
+    --ring: 344 100% 70%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: linear-gradient(135deg, #FFE0E6 0%, #FFF3C4 50%, #FFE0E6 100%);
+    background-attachment: fixed;
+    color: #2A1F35;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%);
+    box-shadow: 0 4px 20px rgba(255, 107, 138, 0.35);
+    transition: all 0.3s;
+    border-radius: 1rem;
+    font-weight: 700;
+    color: white;
+    padding: 0.5rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border: none;
+    font-size: 0.875rem;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255, 107, 138, 0.45);
+  }
+
+  .btn-secondary {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    font-weight: 700;
+    padding: 0.5rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transition: background 0.2s;
+    color: #2A1F35;
+  }
+
+  .btn-secondary:hover {
+    background: #f9fafb;
+  }
+}
