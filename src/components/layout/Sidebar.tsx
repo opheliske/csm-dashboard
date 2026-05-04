@@ -8,8 +8,8 @@ const NAV_ITEMS = [
   { to: '/',                    label: 'Dashboard',        icon: LayoutDashboard, end: true },
   { to: '/clients',             label: 'Clients',          icon: Users },
   { to: '/demandes',            label: 'Demandes',         icon: Inbox },
-  { to: '/catalogue/ateliers',  label: 'Ateliers',         icon: BookOpen },
-  { to: '/catalogue/kits',      label: 'Kits commerciaux', icon: Package },
+  { to: '/catalogue/ateliers',  label: 'Catalogue ateliers',      icon: BookOpen },
+  { to: '/catalogue/kits',      label: 'Catalogue communication', icon: Package },
 ]
 
 export function Sidebar() {

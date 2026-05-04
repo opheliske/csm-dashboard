@@ -383,7 +383,7 @@ export default function CatalogueKits() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433]">Kits de communication</h1>
+          <h1 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433]">Catalogue communication</h1>
           <p className="text-[12.5px] text-ink-muted mt-0.5">{kits.length} kit{kits.length !== 1 ? 's' : ''} disponibles</p>
         </div>
         <button className="btn-primary" onClick={() => { setEditing(null); setFormOpen(true) }}>
