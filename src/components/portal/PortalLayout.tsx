@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useParams, Link } from 'react-router-dom'
-import { Home, ListChecks, History, BookOpen, Library, ArrowLeft, HelpCircle, CalendarRange } from 'lucide-react'
+import { Home, ListChecks, History, BookOpen, Library, ArrowLeft, HelpCircle, CalendarRange, AlertCircle } from 'lucide-react'
 import { useClients } from '../../hooks/useClients'
 import { useToast } from '../../hooks/useToast'
 import { ToastContainer } from '../ui/toast'
@@ -15,6 +15,7 @@ const PORTAL_NAV = [
   { to: 'ateliers',   label: 'Ateliers',       icon: BookOpen },
   { to: 'kits',       label: 'Knowledge Base', icon: Library },
   { to: 'faq',        label: 'FAQ RH',         icon: HelpCircle },
+  { to: 'urgence',    label: 'Urgence',        icon: AlertCircle },
 ]
 
 export function PortalLayout() {

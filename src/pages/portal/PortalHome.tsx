@@ -1,45 +1,74 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calendar, CheckCircle2, Clock, AlertCircle, ListChecks, Sparkles, Package, BookOpen } from 'lucide-react'
-import { differenceInDays, parseISO, isPast, isFuture } from 'date-fns'
+import {
+  ArrowRight, Calendar, CheckCircle2, ListChecks, BookOpen, Library,
+  HelpCircle, AlertCircle, CalendarRange,
+} from 'lucide-react'
+import { format, parseISO, isPast, isFuture, differenceInDays } from 'date-fns'
+import { fr } from 'date-fns/locale'
 import { usePortalClient } from '../../components/portal/usePortalClient'
-import { useCatalogueKits } from '../../hooks/useCatalogueKits'
-import { useCatalogueAteliers } from '../../hooks/useCatalogueAteliers'
 import { useClients } from '../../hooks/useClients'
+import { useAnnualPlan } from '../../hooks/useAnnualPlan'
 import { useAppToast } from '../../components/layout/Layout'
-import { Card, CardContent } from '../../components/ui/card'
-import { formatDate, formatDateTime, cn } from '../../lib/utils'
-import type { ActionPlanItem } from '../../types'
+import { cn, formatDateTime } from '../../lib/utils'
+import {
+  getQuarterStatus,
+  ACTION_TYPE_ICON,
+  QUARTER_PERIODS,
+  getQuarterColors,
+  MONTH_NAMES,
+} from '../../features/planning/planningUtils'
+import type { ActionPlanItem, PlannedAction, QuarterId } from '../../types'
 
-function urgencyColor(item: ActionPlanItem): { dot: string; bg: string; label: string } {
-  if (item.statut === 'fait') return { dot: 'bg-emerald-400', bg: 'bg-emerald-50',  label: 'Fait' }
-  const due = parseISO(item.dateEcheance)
-  if (isPast(due)) return { dot: 'bg-red-500', bg: 'bg-red-50', label: 'En retard' }
-  const days = differenceInDays(due, new Date())
-  if (days <= 7)  return { dot: 'bg-orange-400', bg: 'bg-orange-50', label: `J-${days}` }
-  return { dot: 'bg-sky-400', bg: 'bg-white/50', label: `J-${days}` }
-}
+// =============================================================================
+// PortalHome — page d'accueil client
+// 1. CTAs en haut (atelier, knowledge base, FAQ, urgence)
+// 2. Planning en cours (trimestre courant + actions à venir)
+// 3. Prochaines actions à faire (mes tâches client)
+// 4. Prochains RDV
+// =============================================================================
 
 export default function PortalHome() {
   const client = usePortalClient()
-  const { kits } = useCatalogueKits()
-  const { ateliers } = useCatalogueAteliers()
   const { updateActionPlanItem } = useClients()
+  const { getPlan } = useAnnualPlan()
   const { addToast } = useAppToast()
 
   if (!client) return null
 
-  const allActions = client.actionPlan ?? []
-  const todoActions = allActions.filter((a) => a.statut !== 'fait' && a.owner === 'Client')
-  const sortedTodo = [...todoActions].sort((a, b) => a.dateEcheance.localeCompare(b.dateEcheance))
-  const top3 = sortedTodo.slice(0, 3)
+  const base = `/portail/${client.id}`
+  const today = new Date()
+  const year = today.getFullYear()
 
-  const overdue = allActions.filter((a) => a.statut !== 'fait' && isPast(parseISO(a.dateEcheance))).length
-  const upcoming = allActions.filter((a) => a.statut !== 'fait' && isFuture(parseISO(a.dateEcheance))).length
-  const done = allActions.filter((a) => a.statut === 'fait').length
+  // Plan en cours : trimestre courant
+  const plan = getPlan(client.id, year)
+  const currentQuarterId = (['Q1', 'Q2', 'Q3', 'Q4'] as QuarterId[]).find(
+    (q) => getQuarterStatus(q, year, today) === 'current'
+  ) ?? 'Q1'
+  const currentQuarter = plan.quarters.find((q) => q.id === currentQuarterId)
+  const visibleQuarterActions = plan.actions
+    .filter(
+      (a) =>
+        a.quarterId === currentQuarterId &&
+        a.metadata?.visibleToClient !== false &&
+        a.status !== 'done'
+    )
+    .sort((a, b) => (a.scheduledDate ?? '').localeCompare(b.scheduledDate ?? ''))
+    .slice(0, 4)
 
-  const nextRdv = [...client.rdv]
+  // Prochaines actions à faire (côté client)
+  const todoActions = (client.actionPlan ?? []).filter(
+    (a) => a.statut !== 'fait' && a.owner === 'Client'
+  )
+  const sortedTodo = [...todoActions].sort((a, b) =>
+    a.dateEcheance.localeCompare(b.dateEcheance)
+  )
+  const top3Actions = sortedTodo.slice(0, 3)
+
+  // Prochains RDV
+  const nextRdvs = [...client.rdv]
     .filter((r) => r.statut === 'prévu' && isFuture(parseISO(r.date)))
-    .sort((a, b) => a.date.localeCompare(b.date))[0]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 3)
 
   function handleMarkDone(item: ActionPlanItem) {
     updateActionPlanItem(client!.id, item.id, {
@@ -51,187 +80,318 @@ export default function PortalHome() {
 
   return (
     <div className="animate-fade-in space-y-8">
+      {/* ── CTAs principaux ─────────────────────────────────────────────── */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <CtaCard
+          to={`${base}/ateliers`}
+          icon={<BookOpen className="h-5 w-5" />}
+          label="Demander un atelier"
+          desc="1 à 4 dates avec votre CSM"
+          tone="run"
+        />
+        <CtaCard
+          to={`${base}/kits`}
+          icon={<Library className="h-5 w-5" />}
+          label="Knowledge Base RH"
+          desc="Ressources, kits & actualités"
+          tone="info"
+        />
+        <CtaCard
+          to={`${base}/faq`}
+          icon={<HelpCircle className="h-5 w-5" />}
+          label="FAQ RH"
+          desc="Tout sur Teale"
+          tone="notice"
+        />
+        <CtaCard
+          to={`${base}/urgence`}
+          icon={<AlertCircle className="h-5 w-5" />}
+          label="Urgence collaborateur"
+          desc="Que faire & prestations Teale"
+          tone="risk"
+        />
+      </section>
 
-      {/* Salutation */}
+      {/* ── Salutation ───────────────────────────────────────────────────── */}
       <div>
-        <p className="text-sm font-bold uppercase tracking-widest text-[#1A2433]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-muted">
           Bonjour 👋
         </p>
-        <h2 className="font-display font-bold text-3xl text-ink-900 mt-1">
-          Voici ce qui vous attend cette semaine
+        <h2 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433] mt-1">
+          Voici ce qui vous attend
         </h2>
-        <p className="text-ink-500 mt-1">
-          Votre plan d'action et les ressources pour le mener à bien.
-        </p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard icon={<ListChecks className="h-4 w-4" />} label="À faire" value={todoActions.length} accent="bg-sky-100 text-sky-700" />
-        <StatCard icon={<AlertCircle className="h-4 w-4" />} label="En retard" value={overdue} accent="bg-red-100 text-red-700" />
-        <StatCard icon={<Clock className="h-4 w-4" />} label="À venir" value={upcoming} accent="bg-orange-100 text-orange-700" />
-        <StatCard icon={<CheckCircle2 className="h-4 w-4" />} label="Faites" value={done} accent="bg-emerald-100 text-emerald-700" />
-      </div>
+      {/* ── Planning en cours ───────────────────────────────────────────── */}
+      {currentQuarter && <CurrentQuarterCard
+        quarterId={currentQuarterId}
+        themeName={currentQuarter.themeName}
+        actions={visibleQuarterActions}
+        clientId={client.id}
+      />}
 
-      {/* Prochaines actions */}
+      {/* ── Prochaines actions à faire ──────────────────────────────────── */}
       <section>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display font-bold text-xl text-ink-900 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#1A2433]" />
+        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <h3 className="font-display font-semibold text-xl text-[#1A2433] flex items-center gap-2">
+            <ListChecks className="h-5 w-5" />
             Vos prochaines actions
           </h3>
-          <Link to={`/portail/${client.id}/plan`} className="text-sm font-bold text-[#1A2433] hover:underline flex items-center gap-1">
-            Voir le plan complet <ArrowRight className="h-4 w-4" />
-          </Link>
+          {top3Actions.length > 0 && (
+            <Link
+              to={`${base}/plan`}
+              className="text-[12.5px] font-semibold text-[#1A2433] hover:underline flex items-center gap-1"
+            >
+              Voir le plan complet
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
 
-        {top3.length === 0 ? (
-          <Card className="rounded-teale border border-teale-border bg-white shadow-sm">
-            <CardContent className="p-8 text-center">
-              <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-400 mb-3" />
-              <p className="font-display font-bold text-lg text-ink-900">Tout est à jour !</p>
-              <p className="text-sm text-ink-500 mt-1">Aucune action en attente de votre côté. Profitez-en 🎉</p>
-            </CardContent>
-          </Card>
+        {top3Actions.length === 0 ? (
+          <div className="bg-white border border-teale-border rounded-teale p-8 text-center">
+            <CheckCircle2 className="h-10 w-10 mx-auto text-status-run mb-3" />
+            <p className="font-display font-semibold text-lg text-[#1A2433]">Tout est à jour !</p>
+            <p className="text-sm text-ink-muted mt-1">
+              Aucune action en attente de votre côté. Profitez-en 🎉
+            </p>
+          </div>
         ) : (
-          <div className="space-y-3">
-            {top3.map((item) => {
-              const urgency = urgencyColor(item)
-              const linkedKits = (item.ressources?.kitIds ?? []).map((id) => kits.find((k) => k.id === id)).filter(Boolean)
-              const linkedAteliers = (item.ressources?.atelierIds ?? []).map((id) => ateliers.find((a) => a.id === id)).filter(Boolean)
-              return (
-                <Card key={item.id} className={cn('rounded-teale border border-teale-border bg-white shadow-sm hover:shadow-md transition-all')}>
-                  <CardContent className="p-5">
-                    <div className="flex items-start gap-4 flex-wrap">
-                      <div className={cn('h-3 w-3 rounded-full mt-2 shrink-0', urgency.dot)} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className={cn('px-2.5 py-0.5 rounded-full text-xs font-bold', urgency.bg, urgency.dot.replace('bg-', 'text-').replace('-400', '-700').replace('-500', '-700'))}>
-                            {urgency.label}
-                          </span>
-                          <span className="text-xs text-ink-300">Pour le {formatDate(item.dateEcheance)}</span>
-                        </div>
-                        <h4 className="font-display font-bold text-base text-ink-900 leading-tight">{item.titre}</h4>
-                        {item.description && <p className="text-sm text-ink-500 mt-1">{item.description}</p>}
-
-                        {/* Ressources */}
-                        {(linkedKits.length > 0 || linkedAteliers.length > 0) && (
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            {linkedKits.map((k) => (
-                              <Link key={k!.id} to={`/portail/${client.id}/kits`} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-50 text-xs font-bold text-violet-700 hover:bg-violet-100">
-                                <Package className="h-3 w-3" />
-                                {k!.titre}
-                              </Link>
-                            ))}
-                            {linkedAteliers.map((a) => (
-                              <Link key={a!.id} to={`/portail/${client.id}/ateliers`} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
-                                <BookOpen className="h-3 w-3" />
-                                {a!.titre}
-                              </Link>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => handleMarkDone(item)}
-                        className="btn-secondary text-sm shrink-0"
-                      >
-                        <CheckCircle2 className="h-4 w-4" />
-                        Marquer fait
-                      </button>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
+          <div className="bg-white border border-teale-border rounded-teale divide-y divide-teale-border">
+            {top3Actions.map((item) => (
+              <ActionItemRow
+                key={item.id}
+                item={item}
+                onMarkDone={() => handleMarkDone(item)}
+              />
+            ))}
           </div>
         )}
       </section>
 
-      {/* Prochain RDV */}
+      {/* ── Prochains RDV ────────────────────────────────────────────────── */}
       <section>
-        <h3 className="font-display font-bold text-xl text-ink-900 flex items-center gap-2 mb-4">
-          <Calendar className="h-5 w-5 text-[#1A2433]" />
-          Prochain rendez-vous
+        <h3 className="font-display font-semibold text-xl text-[#1A2433] flex items-center gap-2 mb-4">
+          <Calendar className="h-5 w-5" />
+          Vos prochains rendez-vous
         </h3>
-        {nextRdv ? (
-          <Card className="rounded-teale border border-teale-border bg-white shadow-sm">
-            <CardContent className="p-5">
-              <div className="flex items-start gap-4 flex-wrap">
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0"
-                  style={{ background: 'var(--teale-gradient-soft)' }}>
-                  📅
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-display font-bold text-base text-ink-900">{nextRdv.objet}</p>
-                  <p className="text-sm text-ink-500 mt-0.5">{nextRdv.type} · {formatDateTime(nextRdv.date)}</p>
-                  {nextRdv.participants.length > 0 && (
-                    <p className="text-xs text-ink-300 mt-2">Avec : {nextRdv.participants.join(', ')}</p>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {nextRdvs.length === 0 ? (
+          <div className="bg-white border border-teale-border rounded-teale p-8 text-center">
+            <Calendar className="h-8 w-8 mx-auto text-ink-muted mb-2" />
+            <p className="text-sm text-ink-muted">Aucun rendez-vous planifié pour le moment.</p>
+          </div>
         ) : (
-          <Card className="rounded-teale border border-teale-border bg-white shadow-sm">
-            <CardContent className="p-6 text-center text-ink-300">
-              <Calendar className="h-8 w-8 mx-auto mb-2 opacity-40" />
-              <p className="text-sm">Aucun rendez-vous planifié.</p>
-            </CardContent>
-          </Card>
+          <div className="bg-white border border-teale-border rounded-teale divide-y divide-teale-border">
+            {nextRdvs.map((rdv) => (
+              <RdvRow key={rdv.id} rdv={rdv} />
+            ))}
+          </div>
         )}
-      </section>
-
-      {/* Raccourcis ressources */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Link to={`/portail/${client.id}/ateliers`} className="group">
-          <Card className="rounded-teale border border-teale-border bg-white shadow-sm hover:shadow-md transition-all">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center shrink-0">
-                <BookOpen className="h-6 w-6 text-emerald-600" />
-              </div>
-              <div className="flex-1">
-                <p className="font-display font-bold text-base text-ink-900">Demander un atelier</p>
-                <p className="text-sm text-ink-500">Catalogue ateliers pour vos collaborateurs</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-ink-300 group-hover:text-[#1A2433] group-hover:translate-x-1 transition-all" />
-            </CardContent>
-          </Card>
-        </Link>
-        <Link to={`/portail/${client.id}/kits`} className="group">
-          <Card className="rounded-teale border border-teale-border bg-white shadow-sm hover:shadow-md transition-all">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-status-info-bg flex items-center justify-center shrink-0">
-                <Package className="h-6 w-6 text-status-info" />
-              </div>
-              <div className="flex-1">
-                <p className="font-display font-bold text-base text-ink-900">Knowledge Base RH</p>
-                <p className="text-sm text-ink-500">Ressources, kits et actualités Teale</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-ink-300 group-hover:text-[#1A2433] group-hover:translate-x-1 transition-all" />
-            </CardContent>
-          </Card>
-        </Link>
       </section>
     </div>
   )
 }
 
-function StatCard({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: number; accent: string }) {
+// =============================================================================
+// Sous-composants
+// =============================================================================
+
+function CtaCard({
+  to, icon, label, desc, tone,
+}: {
+  to: string
+  icon: React.ReactNode
+  label: string
+  desc: string
+  tone: 'run' | 'info' | 'notice' | 'risk'
+}) {
+  const TONE_CLASS: Record<typeof tone, string> = {
+    run:    'bg-status-run-bg text-status-run',
+    info:   'bg-status-info-bg text-status-info',
+    notice: 'bg-status-notice-bg text-status-notice',
+    risk:   'bg-status-risk-bg text-status-risk',
+  }
   return (
-    <Card className="rounded-teale border border-teale-border bg-white shadow-sm">
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2">
-          <div className={cn('w-8 h-8 rounded-xl flex items-center justify-center', accent)}>
-            {icon}
+    <Link
+      to={to}
+      className="group bg-white border border-teale-border rounded-teale p-4 flex items-center gap-3 hover:shadow-teale hover:border-teale-border-strong transition-all"
+    >
+      <div className={cn('w-10 h-10 rounded-xl grid place-items-center flex-shrink-0', TONE_CLASS[tone])}>
+        {icon}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold text-[13.5px] text-[#1A2433] leading-tight">{label}</p>
+        <p className="text-[11.5px] text-ink-muted mt-0.5 truncate">{desc}</p>
+      </div>
+      <ArrowRight className="h-3.5 w-3.5 text-ink-muted group-hover:text-[#1A2433] group-hover:translate-x-0.5 transition-all" />
+    </Link>
+  )
+}
+
+function CurrentQuarterCard({
+  quarterId, themeName, actions, clientId,
+}: {
+  quarterId: QuarterId
+  themeName: string
+  actions: PlannedAction[]
+  clientId: string
+}) {
+  const colors = getQuarterColors('current')
+  return (
+    <section>
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h3 className="font-display font-semibold text-xl text-[#1A2433] flex items-center gap-2">
+          <CalendarRange className="h-5 w-5" />
+          Planning en cours
+        </h3>
+        <Link
+          to={`/portail/${clientId}/planning`}
+          className="text-[12.5px] font-semibold text-[#1A2433] hover:underline flex items-center gap-1"
+        >
+          Voir le planning complet
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+
+      <div className="bg-white border border-teale-border rounded-teale overflow-hidden">
+        {/* Header trimestre */}
+        <div
+          className="px-5 py-4 border-b border-teale-border"
+          style={{ background: `linear-gradient(135deg, ${colors.bg}, white 80%)` }}
+        >
+          <div
+            className="text-[11px] uppercase tracking-[0.1em] font-bold mb-1"
+            style={{ color: colors.color }}
+          >
+            {quarterId} · {QUARTER_PERIODS[quarterId]} · En cours
           </div>
-          <div>
-            <p className="text-2xl font-display font-bold text-ink-900 leading-none">{value}</p>
-            <p className="text-xs font-bold text-ink-500 mt-1">{label}</p>
-          </div>
+          <h4 className="font-display font-semibold text-[20px] text-[#1A2433] leading-tight">
+            {themeName}
+          </h4>
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Liste actions à venir */}
+        {actions.length === 0 ? (
+          <div className="px-5 py-6 text-center text-ink-muted text-[13px]">
+            Aucune action programmée à venir sur ce trimestre.
+          </div>
+        ) : (
+          <div className="divide-y divide-teale-border">
+            {actions.map((a) => (
+              <QuarterActionRow key={a.id} action={a} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function QuarterActionRow({ action }: { action: PlannedAction }) {
+  let dateLabel = MONTH_NAMES[action.month]
+  if (action.scheduledDate) {
+    try {
+      const d = parseISO(action.scheduledDate)
+      dateLabel = format(d, 'd MMM', { locale: fr })
+    } catch { /* ignore */ }
+  }
+  return (
+    <div className="flex items-center gap-3 px-5 py-3.5">
+      <div className="w-9 h-9 rounded-xl bg-cream grid place-items-center flex-shrink-0 text-base">
+        {ACTION_TYPE_ICON[action.type]}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold text-[13.5px] text-[#1A2433] leading-tight truncate">
+          {action.name}
+        </p>
+        <p className="text-[11.5px] text-ink-muted mt-0.5">{dateLabel}</p>
+      </div>
+      {action.status === 'in-progress' && (
+        <span className="status-pill notice shrink-0">
+          <span className="dot" />
+          En cours
+        </span>
+      )}
+    </div>
+  )
+}
+
+function ActionItemRow({
+  item, onMarkDone,
+}: {
+  item: ActionPlanItem
+  onMarkDone: () => void
+}) {
+  const due = parseISO(item.dateEcheance)
+  const isOverdue = isPast(due)
+  const days = differenceInDays(due, new Date())
+  let pillTone: 'risk' | 'notice' | 'info' = 'info'
+  let pillLabel = `J-${days}`
+  if (isOverdue) {
+    pillTone = 'risk'
+    pillLabel = 'En retard'
+  } else if (days <= 7) {
+    pillTone = 'notice'
+  }
+
+  return (
+    <div className="grid grid-cols-[1fr_auto] gap-3 px-5 py-4 items-start">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 flex-wrap mb-1">
+          <span className={`status-pill ${pillTone}`}>
+            <span className="dot" />
+            {pillLabel}
+          </span>
+          <span className="text-[11.5px] text-ink-muted">
+            Pour le {format(parseISO(item.dateEcheance), 'd MMM', { locale: fr })}
+          </span>
+        </div>
+        <h4 className="font-semibold text-[14px] text-[#1A2433] leading-snug">{item.titre}</h4>
+        {item.description && (
+          <p className="text-[12.5px] text-ink-soft mt-1 line-clamp-2">{item.description}</p>
+        )}
+      </div>
+      <button type="button" className="teale-btn" onClick={onMarkDone}>
+        <CheckCircle2 className="h-3.5 w-3.5" />
+        Fait
+      </button>
+    </div>
+  )
+}
+
+function RdvRow({ rdv }: { rdv: { id: string; date: string; type: string; objet: string; participants: string[] } }) {
+  return (
+    <div className="flex items-start gap-3 px-5 py-4">
+      <div
+        className="w-12 text-center flex-shrink-0"
+      >
+        {(() => {
+          try {
+            const d = parseISO(rdv.date)
+            return (
+              <>
+                <div className="font-display text-[18px] font-semibold text-[#1A2433] leading-none">
+                  {format(d, 'd', { locale: fr })}
+                </div>
+                <div className="text-[10px] uppercase tracking-wide text-ink-muted mt-0.5">
+                  {format(d, 'MMM', { locale: fr })}
+                </div>
+              </>
+            )
+          } catch { return null }
+        })()}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold text-[14px] text-[#1A2433] leading-tight">{rdv.objet}</p>
+        <p className="text-[12px] text-ink-muted mt-0.5">
+          {rdv.type} · {formatDateTime(rdv.date)}
+        </p>
+        {rdv.participants.length > 0 && (
+          <p className="text-[11.5px] text-ink-muted mt-1 truncate">
+            Avec : {rdv.participants.join(', ')}
+          </p>
+        )}
+      </div>
+    </div>
   )
 }

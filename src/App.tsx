@@ -17,6 +17,7 @@ import PortalAteliers from './pages/portal/PortalAteliers'
 import PortalKits from './pages/portal/PortalKits'
 import PortalFAQ from './pages/portal/PortalFAQ'
 import PortalPlanning from './pages/portal/PortalPlanning'
+import PortalUrgence from './pages/portal/PortalUrgence'
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="kits"         element={<PortalKits />} />
           <Route path="planning"     element={<PortalPlanning />} />
           <Route path="faq"          element={<PortalFAQ />} />
+          <Route path="urgence"      element={<PortalUrgence />} />
         </Route>
       </Routes>
     </BrowserRouter>
