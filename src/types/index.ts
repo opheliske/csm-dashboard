@@ -293,6 +293,55 @@ export interface AnnualPlan {
   actions: PlannedAction[]
 }
 
+// ─── Ateliers — workflow complet (Phase 4) ─────────────────────────────────────
+
+export type AtelierFormat = 'hybride' | 'présentiel' | 'distanciel'
+export type AtelierProposalStatus = 'pending' | 'accepted' | 'rejected'
+export type AtelierStatus = 'pending-date' | 'date-confirmed' | 'happening' | 'done' | 'cancelled'
+export type AtelierAuthorType = 'client' | 'csm'
+
+export interface AtelierProposal {
+  id: string
+  date: string                        // ISO date YYYY-MM-DD
+  startTime: string                   // "14:00"
+  endTime: string                     // "15:30"
+  proposedBy: AtelierAuthorType
+  status: AtelierProposalStatus
+  createdAt: string                   // ISO
+}
+
+export interface AtelierComment {
+  id: string
+  authorId: string
+  authorName: string
+  authorType: AtelierAuthorType
+  message: string
+  createdAt: string                   // ISO
+}
+
+export interface Atelier {
+  id: string
+  clientId: string
+  topic: string                       // ex: "Sommeil et énergie"
+  description?: string
+  format: AtelierFormat
+  duration: number                    // minutes
+  expectedParticipants?: number
+  status: AtelierStatus
+  proposals: AtelierProposal[]        // 1 à 4 dates proposées
+  comments: AtelierComment[]
+  livestormEventUrl?: string
+  livestormSubscribers: number
+  createdAt: string                   // ISO
+  confirmedDate?: string              // ISO date quand acceptée
+  confirmedAt?: string                // ISO timestamp validation CSM
+  cancelledAt?: string                // ISO timestamp annulation
+  cancelReason?: string
+  countsAgainstQuota?: boolean        // annulation tardive comptée
+  lastReminderAt?: string             // ISO — dernier rappel auto envoyé
+  careTeamNotifiedAt?: string         // ISO — quand l'équipe Care a été notifiée
+}
+
 // ─── Tâches CSM (SCRUD) ─────────────────────────────────────────────────────────
 
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent'

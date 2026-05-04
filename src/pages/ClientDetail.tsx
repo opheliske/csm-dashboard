@@ -417,10 +417,7 @@ export default function ClientDetail() {
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />Ateliers collaborateurs
                   </h3>
-                  <AteliersTab
-                    client={{ ...client, ateliers: client.ateliers.filter((a) => a.phase === phase) }}
-                    onAddAtelier={(atelier) => { addAtelier(client.id, { ...atelier, phase }); addToast('Atelier ajouté') }}
-                  />
+                  <AteliersTab client={client} />
                 </CardContent>
               </Card>
 
