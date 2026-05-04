@@ -75,6 +75,7 @@ export const DEMO_CLIENTS: Client[] = [
         auteur: 'Sophie Lambert',
         contenu: 'L\'équipe RH est très engagée et motivée. Thomas Renard (CEO) est un vrai sponsor interne — à mobiliser pour les comms internes.',
         phase: 'Kickoff',
+        tags: ['Kickoff', 'Sponsor'],
       },
       {
         id: 'note-1-2',
@@ -82,6 +83,7 @@ export const DEMO_CLIENTS: Client[] = [
         auteur: 'Sophie Lambert',
         contenu: 'Le département IT bloque la configuration SSO. Escalade auprès de Jean Martin pour débloquer avant fin mars.',
         phase: 'Onboarding',
+        tags: ['Onboarding', 'Blocage'],
       },
       {
         id: 'note-1-3',
@@ -89,6 +91,15 @@ export const DEMO_CLIENTS: Client[] = [
         auteur: 'Sophie Lambert',
         contenu: 'Marie mentionne un projet de fusion avec une entreprise lyonnaise (~200 personnes). À monitorer : opportunité d\'extension de contrat.',
         phase: 'Run',
+        tags: ['Run', 'Upsell'],
+      },
+      {
+        id: 'note-1-4',
+        date: '2026-05-02',
+        auteur: 'Sophie Lambert',
+        contenu: 'Marie est très tendue, mentionne que la direction est sur le point de revoir tous les budgets RH. Risque de churn élevé. Préparer un argumentaire ROI solide pour la QBR de relance et envisager une remise commerciale exceptionnelle si nécessaire.',
+        phase: 'Run',
+        tags: ['Risque', 'QBR'],
       },
     ],
     kitsPartages: [

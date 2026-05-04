@@ -72,6 +72,26 @@ export function useClients() {
     [setClients]
   )
 
+  const updateNote = useCallback(
+    (clientId: string, noteId: string, patch: Partial<import('../types').Note>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id !== clientId
+            ? c
+            : {
+                ...c,
+                notes: c.notes.map((n) =>
+                  n.id === noteId
+                    ? { ...n, ...patch, updatedAt: new Date().toISOString() }
+                    : n
+                ),
+              }
+        )
+      )
+    },
+    [setClients]
+  )
+
   const addRdv = useCallback(
     (clientId: string, rdv: Omit<import('../types').Rdv, 'id'>) => {
       setClients((prev) =>
@@ -333,6 +353,7 @@ export function useClients() {
     deleteClient,
     addNote,
     deleteNote,
+    updateNote,
     addRdv,
     updateRdv,
     deleteRdv,

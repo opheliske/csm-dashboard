@@ -36,6 +36,8 @@ export interface Note {
   auteur: string
   contenu: string
   phase: Phase
+  tags?: string[]               // Phase 5 : tags contextuels (QBR / Run / Risque…)
+  updatedAt?: string            // ISO — dernière modif (édition inline)
 }
 
 export interface Rdv {

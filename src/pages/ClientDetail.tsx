@@ -168,7 +168,7 @@ export default function ClientDetail() {
   const { addToast, celebrate } = useAppToast()
   const {
     getClient, updateClient,
-    addNote, deleteNote,
+    addNote, deleteNote, updateNote,
     addRdv, addKit, deleteKit,
     addAtelier,
     addSante,
@@ -395,6 +395,7 @@ export default function ClientDetail() {
                     client={{ ...client, notes: client.notes.filter((n) => n.phase === phase) }}
                     onAddNote={(note) => { addNote(client.id, { ...note, phase }); addToast('Note ajoutée') }}
                     onDeleteNote={(noteId) => { deleteNote(client.id, noteId); addToast('Note supprimée', 'info') }}
+                    onUpdateNote={(noteId, patch) => { updateNote(client.id, noteId, patch); addToast('Note mise à jour') }}
                   />
                 </CardContent>
               </Card>

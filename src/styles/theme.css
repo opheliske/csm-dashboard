@@ -29,6 +29,11 @@
   --q-done: #2F8F5C;     --q-done-bg: #DDF0E4;
   --q-current: #2F6F8F;  --q-current-bg: #DCEAF1;
   --q-upcoming: #8B92A1; --q-upcoming-bg: #ECECEE;
+
+  /* Notes privées (Phase 5 — toutes les notes sont privées, internes Teale) */
+  --private: #7C4DBE;
+  --private-bg: #EEE5F8;
+  --private-border: rgba(124, 77, 190, 0.18);
 }
 
 /* ─── Body Teale (page redesign) ───────────────────────────────────────────── */
