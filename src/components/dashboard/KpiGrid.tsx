@@ -88,36 +88,19 @@ function KpiCard({ label, value, trend, tone, trendTone, alert, tooltip }: KpiCa
 
 interface KpiGridProps {
   total: number
-  atRisk: number
   churnSoon: number
   upsellCount: number
   upsellAmountK: number
 }
 
-export function KpiGrid({ total, atRisk, churnSoon, upsellCount, upsellAmountK }: KpiGridProps) {
+export function KpiGrid({ total, churnSoon, upsellCount, upsellAmountK }: KpiGridProps) {
   return (
-    <div className="grid grid-cols-2 gap-3 mb-6 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-3">
       <KpiCard
         label="Clients suivis"
         value={total}
         trend={`${total} compte${total > 1 ? 's' : ''} en accompagnement`}
         tone="success"
-      />
-      <KpiCard
-        label="À risque"
-        value={atRisk}
-        trend="action immédiate"
-        tone="danger"
-        trendTone="danger"
-        alert={atRisk > 0}
-        tooltip={
-          <>
-            <p className="font-semibold mb-1">Comment c'est calculé</p>
-            <p className="text-white/80">
-              Health-score ≤ 40 OU note CSM signalant un risque de churn.
-            </p>
-          </>
-        }
       />
       <KpiCard label="Churn < 30j" value={churnSoon} trend="à prioriser" tone="warn" />
       <KpiCard

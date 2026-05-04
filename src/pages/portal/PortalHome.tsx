@@ -24,7 +24,7 @@ export default function PortalHome() {
   const { kits } = useCatalogueKits()
   const { ateliers } = useCatalogueAteliers()
   const { updateActionPlanItem } = useClients()
-  const { addToast, celebrate } = useAppToast()
+  const { addToast } = useAppToast()
 
   if (!client) return null
 
@@ -47,12 +47,6 @@ export default function PortalHome() {
       dateRealisation: new Date().toISOString().split('T')[0],
     })
     addToast('Action marquée comme faite — bravo 🎉')
-    celebrate({
-      id: Math.random().toString(36).slice(2),
-      type: 'recovery',
-      message: '✨ Une action de plus dans la poche !',
-      xp: 10,
-    } as any)
   }
 
   return (

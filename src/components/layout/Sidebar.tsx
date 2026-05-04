@@ -1,37 +1,27 @@
-import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, BookOpen, Package, Trophy, Inbox, CheckSquare } from 'lucide-react'
+import { NavLink, Link } from 'react-router-dom'
+import { LayoutDashboard, Users, BookOpen, Package, Inbox, Settings } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useClients } from '../../hooks/useClients'
-import { useGamification, getLevelThreshold } from '../../hooks/useGamification'
+import { useCsmProfile } from '../../hooks/useCsmProfile'
 
 const NAV_ITEMS = [
-  { to: '/',                    label: 'Dashboard',       icon: LayoutDashboard, end: true },
-  { to: '/clients',             label: 'Clients',         icon: Users },
-  { to: '/demandes',            label: 'Demandes',        icon: Inbox },
-  { to: '/catalogue/ateliers',  label: 'Ateliers',        icon: BookOpen },
-  { to: '/catalogue/kits',      label: 'Kits commerciaux',icon: Package },
-  { to: '/achievements',        label: 'Badges',          icon: Trophy },
+  { to: '/',                    label: 'Dashboard',        icon: LayoutDashboard, end: true },
+  { to: '/clients',             label: 'Clients',          icon: Users },
+  { to: '/demandes',            label: 'Demandes',         icon: Inbox },
+  { to: '/catalogue/ateliers',  label: 'Ateliers',         icon: BookOpen },
+  { to: '/catalogue/kits',      label: 'Kits commerciaux', icon: Package },
 ]
 
 export function Sidebar() {
   const { clients } = useClients()
-  const { progress } = useGamification(clients)
+  const { profile, initials } = useCsmProfile()
 
-  const atRiskCount = clients.filter((c) => c.santeActuelle === 'À risque').length
   const pendingRequests = clients.reduce(
     (sum, c) => sum + (c.atelierRequests ?? []).filter((r) => r.statut === 'demandé').length,
     0
   )
-  const tasksCount = clients.reduce(
-    (sum, c) => sum + (c.actionPlan ?? []).filter((a) => a.statut !== 'fait').length,
-    0
-  )
-
-  const { current, next } = getLevelThreshold(progress.level)
-  const xpProgress = next > current ? Math.min(100, ((progress.xp - current) / (next - current)) * 100) : 100
 
   const badges: Record<string, number> = {
-    '/clients':  atRiskCount,
     '/demandes': pendingRequests,
   }
 
@@ -87,46 +77,35 @@ export function Sidebar() {
             </NavLink>
           )
         })}
-
-        {/* Tâches indicateur séparé */}
-        {tasksCount > 0 && (
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-ink-soft">
-            <CheckSquare className="h-4 w-4 opacity-85 shrink-0" />
-            <span className="flex-1">Tâches</span>
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-status-risk-bg text-status-risk">
-              {tasksCount}
-            </span>
-          </div>
-        )}
       </nav>
 
-      {/* Mini gamification block */}
-      <div className="bg-white border border-teale-border rounded-[14px] p-3.5 flex flex-col gap-2.5">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="w-8 h-8 rounded-full grid place-items-center text-white font-display font-bold text-[13px] flex-shrink-0"
-            style={{ background: 'var(--teale-gradient)' }}
-          >
-            O
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="font-semibold text-[13px] leading-tight text-[#1A2433]">Ophélie</div>
-            <div className="text-[11px] text-ink-muted">
-              Niveau {progress.level} · {progress.levelName}
+      {/* Profil CSM (cliquable → /parametres) */}
+      <Link
+        to="/parametres"
+        className="group bg-white border border-teale-border rounded-[14px] p-3 flex items-center gap-2.5 hover:border-[#1A2433] transition-colors"
+      >
+        <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 grid place-items-center bg-cream border border-teale-border">
+          {profile.photo ? (
+            <img src={profile.photo} alt={profile.fullName} className="w-full h-full object-cover" />
+          ) : (
+            <div
+              className="w-full h-full grid place-items-center text-white font-display font-bold text-[12px]"
+              style={{ background: 'var(--teale-gradient)' }}
+            >
+              {initials}
             </div>
+          )}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-[13px] leading-tight text-[#1A2433] truncate">
+            {profile.fullName}
+          </div>
+          <div className="text-[11px] text-ink-muted truncate">
+            {profile.email ?? 'Modifier le profil'}
           </div>
         </div>
-        <div className="h-1 bg-[rgba(26,36,51,0.08)] rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all"
-            style={{ width: `${xpProgress}%`, background: 'var(--teale-gradient)' }}
-          />
-        </div>
-        <div className="flex justify-between text-[11px] text-ink-muted">
-          <span>{progress.xp} / {next} XP</span>
-          <span className="text-[#1A2433] font-semibold">🔥 {progress.streakDays}j</span>
-        </div>
-      </div>
+        <Settings className="h-4 w-4 text-ink-muted group-hover:text-[#1A2433] transition-colors" />
+      </Link>
     </aside>
   )
 }

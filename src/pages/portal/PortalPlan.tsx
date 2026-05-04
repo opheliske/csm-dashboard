@@ -32,7 +32,7 @@ export default function PortalPlan() {
   const { kits } = useCatalogueKits()
   const { ateliers } = useCatalogueAteliers()
   const { updateActionPlanItem } = useClients()
-  const { addToast, celebrate } = useAppToast()
+  const { addToast } = useAppToast()
   const [filter, setFilter] = useState<'all' | StatutAction>('all')
 
   if (!client) return null
@@ -57,12 +57,6 @@ export default function PortalPlan() {
         dateRealisation: new Date().toISOString().split('T')[0],
       })
       addToast('Action marquée comme faite — bravo 🎉')
-      celebrate({
-        id: Math.random().toString(36).slice(2),
-        type: 'recovery',
-        message: '✨ Action terminée !',
-        xp: 10,
-      } as any)
     }
   }
 

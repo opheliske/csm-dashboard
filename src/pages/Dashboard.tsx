@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { useClients } from '../hooks/useClients'
-import { useTasks } from '../hooks/useTasks'
 import { useAppToast } from '../components/layout/Layout'
 import { joursAvantChurn } from '../lib/utils'
 import { AddClientModal } from '../components/modals/AddClientModal'
@@ -11,7 +10,6 @@ import { KpiGrid } from '../components/dashboard/KpiGrid'
 import { ClientTabs, type ClientTabId } from '../components/dashboard/ClientTabs'
 import { ClientCard } from '../components/dashboard/ClientCard'
 import { TasksPanel } from '../components/dashboard/TasksPanel'
-import { MiniMission } from '../components/dashboard/MiniMission'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
 import { Input } from '../components/ui/input'
 import { Textarea } from '../components/ui/textarea'
@@ -135,24 +133,8 @@ function CreateQBRModal({
 // Dashboard
 // =============================================================================
 
-function getMission(clients: Client[]): { text: string; clientId: string } | null {
-  const riskClient = clients.find((c) => c.santeActuelle === 'À risque')
-  if (riskClient) {
-    return { text: `Contacter ${riskClient.nom} avant la fin de la semaine`, clientId: riskClient.id }
-  }
-  const sorted = [...clients].sort((a, b) => {
-    const lastA = a.notes.length ? a.notes[a.notes.length - 1].date : '2000-01-01'
-    const lastB = b.notes.length ? b.notes[b.notes.length - 1].date : '2000-01-01'
-    return lastA.localeCompare(lastB)
-  })
-  const target = sorted[0]
-  if (target) return { text: `Loguer une note sur ${target.nom}`, clientId: target.id }
-  return null
-}
-
 export default function Dashboard() {
   const { clients, addClient, updateClient } = useClients()
-  const { tasks } = useTasks()
   const { addToast } = useAppToast()
   const [addOpen, setAddOpen] = useState(false)
   const [qbrOpen, setQbrOpen] = useState(false)
@@ -161,7 +143,6 @@ export default function Dashboard() {
   const today = format(new Date(), "EEEE d MMMM yyyy", { locale: fr })
 
   // ── KPI ────────────────────────────────────────────────────────────────────
-  const kpiRisque = clients.filter((c) => c.santeActuelle === 'À risque').length
   const kpiChurnSoon = clients.filter((c) => joursAvantChurn(c) <= 30).length
   const kpiUpsell = clients.reduce(
     (acc, c) => acc + c.opportunitesUpsell.filter((u) => u.statut === 'en_cours').length,
@@ -223,10 +204,6 @@ export default function Dashboard() {
     }
   }, [tab, sortedClients])
 
-  // ── Mission ────────────────────────────────────────────────────────────────
-  const mission = useMemo(() => getMission(clients), [clients])
-  const openTasksCount = tasks.filter((t) => t.status !== 'done').length
-
   function handleCreateQBR(clientId: string, doc: Omit<QBRDocument, 'id'>) {
     const client = clients.find((c) => c.id === clientId)
     if (!client) return
@@ -240,16 +217,11 @@ export default function Dashboard() {
     <div className="animate-fade-in pb-10 max-w-[1480px]">
       {/* ── Topbar ─────────────────────────────────────────────────────────── */}
       <Topbar
-        firstName="Ophélie"
         dateLabel={today}
-        tasksCount={openTasksCount}
         actions={
           <>
             <button type="button" className="teale-btn" onClick={() => setQbrOpen(true)}>
               Créer une QBR
-            </button>
-            <button type="button" className="teale-btn">
-              Atelier
             </button>
             <button type="button" className="teale-btn teale-btn-primary" onClick={() => setAddOpen(true)}>
               + Ajouter un client
@@ -261,7 +233,6 @@ export default function Dashboard() {
       {/* ── KPI ────────────────────────────────────────────────────────────── */}
       <KpiGrid
         total={clients.length}
-        atRisk={kpiRisque}
         churnSoon={kpiChurnSoon}
         upsellCount={kpiUpsell}
         upsellAmountK={upsellAmountK}
@@ -302,12 +273,9 @@ export default function Dashboard() {
           )}
         </section>
 
-        {/* ── Colonne droite : tâches + mission ────────────────────────────── */}
+        {/* ── Colonne droite : tâches ──────────────────────────────────────── */}
         <aside className="flex flex-col gap-4">
           <TasksPanel />
-          {mission && (
-            <MiniMission text={mission.text} xp={50} to={`/client/${mission.clientId}`} />
-          )}
         </aside>
       </div>
 

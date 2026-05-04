@@ -23,7 +23,6 @@ import { Input } from '../components/ui/input'
 import { Textarea } from '../components/ui/textarea'
 import { formatDate } from '../lib/utils'
 import type { Phase, NiveauSante, QBRDocument } from '../types'
-import type { Celebration } from '../components/CelebrationOverlay'
 
 const TEALE_BACKOFFICE_URL = 'https://app.teale.fr/backoffice'
 
@@ -165,7 +164,7 @@ function QBRHistory({ docs, onAdd, onDelete }: {
 export default function ClientDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { addToast, celebrate } = useAppToast()
+  const { addToast } = useAppToast()
   const {
     getClient, updateClient,
     addNote, deleteNote, updateNote,
@@ -193,17 +192,12 @@ export default function ClientDetail() {
   }
 
   function handleMoodSelect(niveau: NiveauSante) {
-    const previous = client!.santeActuelle
-    const isRecovery = previous === 'À risque' && (niveau === 'Bon' || niveau === 'Excellent')
     addSante(client!.id, {
       date: new Date().toISOString().split('T')[0],
       niveau,
       commentaire: 'Mise à jour via sélecteur d\'humeur',
     })
     addToast(`Santé mise à jour : ${niveau}`)
-    if (isRecovery) {
-      celebrate({ id: Math.random().toString(36).slice(2), type: 'recovery', message: `💖 ${client!.nom} va beaucoup mieux !`, xp: 50 } as Celebration)
-    }
   }
 
   function handleAddQBR(doc: Omit<QBRDocument, 'id'>) {
@@ -443,11 +437,7 @@ export default function ClientDetail() {
                     client={client}
                     onAddUpsell={(u) => { addUpsell(client.id, u); addToast('Opportunité créée') }}
                     onUpdateUpsell={(uid, data) => {
-                      const prev = client.opportunitesUpsell.find((u) => u.id === uid)
                       updateUpsell(client.id, uid, data)
-                      if (data.statut === 'gagné' && prev?.statut !== 'gagné') {
-                        celebrate({ id: Math.random().toString(36).slice(2), type: 'upsell', message: `🎉 Upsell validé, tu cartonnes !`, xp: 100 } as Celebration)
-                      }
                       addToast('Opportunité mise à jour')
                     }}
                     onDeleteUpsell={(uid) => { deleteUpsell(client.id, uid); addToast('Opportunité supprimée', 'info') }}

@@ -4,9 +4,6 @@ import { useClients } from '../../hooks/useClients'
 import { useToast } from '../../hooks/useToast'
 import { ToastContainer } from '../ui/toast'
 import { ToastContext } from '../layout/Layout'
-import { useCallback, useState } from 'react'
-import { CelebrationOverlay } from '../CelebrationOverlay'
-import type { Celebration } from '../CelebrationOverlay'
 import { JoyDrop } from '../JoyDrop'
 import { cn } from '../../lib/utils'
 
@@ -26,9 +23,6 @@ export function PortalLayout() {
   const client = getClient(clientId ?? '')
 
   const { toasts, addToast, removeToast } = useToast()
-  const [celebration, setCelebration] = useState<Celebration | null>(null)
-  const celebrate = useCallback((c: Celebration) => setCelebration(c), [])
-  const onCelebrationDone = useCallback(() => setCelebration(null), [])
 
   if (!client) {
     return (
@@ -47,7 +41,7 @@ export function PortalLayout() {
   const base = `/portail/${client.id}`
 
   return (
-    <ToastContext.Provider value={{ addToast, celebrate }}>
+    <ToastContext.Provider value={{ addToast }}>
       <div className="min-h-screen flex flex-col">
 
         {/* Bandeau "mode preview" */}
@@ -119,7 +113,6 @@ export function PortalLayout() {
       </div>
 
       <ToastContainer toasts={toasts} onRemove={removeToast} />
-      <CelebrationOverlay celebration={celebration} onDone={onCelebrationDone} />
     </ToastContext.Provider>
   )
 }
