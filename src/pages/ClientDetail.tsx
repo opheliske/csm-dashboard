@@ -15,6 +15,7 @@ import { AteliersTab } from '../components/client/tabs/AteliersTab'
 import { UpsellTab } from '../components/client/tabs/UpsellTab'
 import { ActionPlanTab } from '../components/client/tabs/ActionPlanTab'
 import { RequestsTab } from '../components/client/tabs/RequestsTab'
+import { ClientPlanning } from '../features/planning/ClientPlanning'
 import { JoyDrop, mapHealthToMood } from '../components/JoyDrop'
 import { PhasePill } from '../components/ui/PhasePill'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
@@ -338,6 +339,24 @@ export default function ClientDetail() {
         {/* Onglets par phase */}
         {(['Kickoff', 'Onboarding', 'Run', 'Renew'] as Phase[]).map((phase) => (
           <TabsContent key={phase} value={phase.toLowerCase()}>
+            {/* Planning thématique trimestriel — uniquement en phase Run */}
+            {phase === 'Run' && (
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm mb-6">
+                <CardContent className="p-5">
+                  <div className="mb-4">
+                    <h3 className="font-display font-bold text-base flex items-center gap-2">
+                      <CalendarRange className="h-4 w-4 text-[#1A2433]" />
+                      Planning thématique trimestriel
+                    </h3>
+                    <p className="text-[12.5px] text-ink-muted mt-0.5">
+                      Roadmap annuelle des thématiques, communications et ateliers programmés pour ce client.
+                    </p>
+                  </div>
+                  <ClientPlanning clientId={client.id} variant="embedded" />
+                </CardContent>
+              </Card>
+            )}
+
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
               <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
@@ -462,10 +481,15 @@ export default function ClientDetail() {
         <TabsContent value="demandes">
           <Card className="rounded-teale border-teale-border bg-white shadow-sm">
             <CardContent className="p-6">
-              <h3 className="font-display font-bold text-xl mb-6 flex items-center gap-2">
-                <span className="text-2xl">✉️</span>
-                Demandes du client
-              </h3>
+              <div className="mb-6">
+                <h3 className="font-display font-bold text-xl flex items-center gap-2">
+                  <span className="text-2xl">✉️</span>
+                  Demandes du client
+                </h3>
+                <p className="text-[12.5px] text-ink-muted mt-1">
+                  Requêtes envoyées par le client depuis son portail (à différencier des Tâches CSM).
+                </p>
+              </div>
               <RequestsTab
                 requests={client.atelierRequests ?? []}
                 onUpdate={(id, data) => { updateAtelierRequest(client.id, id, data); addToast('Demande mise à jour') }}
