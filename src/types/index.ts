@@ -10,6 +10,10 @@ export type StatutAtelier = 'prévu' | 'réalisé' | 'annulé'
 
 export type StatutUpsell = 'en_cours' | 'gagné' | 'perdu'
 
+export type StatutAction = 'à faire' | 'en cours' | 'fait'
+
+export type StatutDemandeAtelier = 'demandé' | 'approuvé' | 'rejeté' | 'planifié'
+
 // Format des kits : email, intranet, invitation agenda (+ anciens pour compat localStorage)
 export type FormatKit = 'email' | 'intranet' | 'invitation-agenda' | 'PDF' | 'vidéo' | 'webinaire'
 
@@ -66,6 +70,8 @@ export interface AtelierClient {
   phase: Phase
 }
 
+export type UpsellPeriod = 'par an' | 'potentiel' | 'one-shot'
+
 export interface OpportuniteUpsell {
   id: string
   titre: string
@@ -74,6 +80,10 @@ export interface OpportuniteUpsell {
   statut: StatutUpsell
   dateCreation: string
   notes?: string
+  detail?: string         // détail court affiché sur la carte ("Passage Tokens → Holistique...")
+  stage?: number          // 1 à 4 — étape du processus d'upsell
+  stageLabel?: string     // libellé de l'étape ("Proposition envoyée", "À qualifier"...)
+  period?: UpsellPeriod   // type de revenu
 }
 
 export interface QBRDocument {
@@ -82,6 +92,46 @@ export interface QBRDocument {
   date: string
   lien?: string
   notes?: string
+}
+
+export interface ActionPlanItem {
+  id: string
+  titre: string
+  description?: string
+  dateEcheance: string                // ISO date
+  owner: 'CSM' | 'Client'
+  statut: StatutAction
+  phase: Phase
+  ordre: number
+  dateCreation: string                // ISO date
+  dateRealisation?: string            // ISO date — quand passé en "fait"
+  ressources?: {
+    kitIds?: string[]                 // refs vers CatalogueKit.id
+    atelierIds?: string[]             // refs vers CatalogueAtelier.id
+    liens?: { titre: string; url: string }[]
+  }
+}
+
+export interface AtelierRequest {
+  id: string
+  atelierId: string                   // référence vers CatalogueAtelier.id
+  dateProposee?: string               // ISO date souhaitée
+  nbParticipantsEstime?: number
+  message?: string                    // mot du client
+  statut: StatutDemandeAtelier
+  dateCreation: string                // ISO date
+  reponseCSM?: string                 // commentaire interne CSM lors du traitement
+  dateTraitement?: string             // ISO date
+}
+
+// ─── Formule & modules Teale ───────────────────────────────────────────────────
+
+export type FormuleTeale = 'Holistique' | 'Tokens' | 'Digital'
+
+export interface ModulesTeale {
+  joy: boolean              // JOY déployé
+  callOrientation: boolean  // Call d'orientation
+  pulse: boolean            // Pulse
 }
 
 // ─── Entité Client ──────────────────────────────────────────────────────────────
@@ -104,7 +154,11 @@ export interface Client {
   kitsPartages: KitPartage[]
   ateliers: AtelierClient[]
   qbrDocuments?: QBRDocument[]
+  actionPlan?: ActionPlanItem[]
+  atelierRequests?: AtelierRequest[]
   backofficeUrl?: string
+  formule?: FormuleTeale      // formule contractuelle (Holistique / Tokens / Digital)
+  modules?: ModulesTeale      // modules activés / déployés
 }
 
 // ─── Catalogue kits ─────────────────────────────────────────────────────────────
@@ -146,6 +200,76 @@ export interface LetsTalk {
   date: string                // ISO date
   description?: string
   kitIds?: string[]           // kits de communication associés
+}
+
+// ─── Planning thématique trimestriel ────────────────────────────────────────────
+
+export type QuarterId = 'Q1' | 'Q2' | 'Q3' | 'Q4'
+export type ActionType = 'kit' | 'atelier' | 'pulse' | 'qbr'
+export type ActionStatus = 'planned' | 'in-progress' | 'done' | 'late' | 'pending'
+export type QuarterStatus = 'upcoming' | 'current' | 'done'
+export type ActionMonth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+
+export interface QuarterTheme {
+  id: QuarterId
+  year: number
+  themeName: string
+  description?: string
+  startDate: string             // ISO date
+  endDate: string               // ISO date
+  status: QuarterStatus         // computed à la lecture
+}
+
+export interface PlannedActionMetadata {
+  participants?: number
+  duration?: number             // minutes
+  format?: 'hybride' | 'présentiel' | 'distanciel'
+  sharedAt?: string             // ISO date
+  visibleToClient?: boolean
+  kitId?: string                // ref CatalogueKit.id si l'action vient du catalogue
+  atelierId?: string            // ref CatalogueAtelier.id si l'action vient du catalogue
+}
+
+export interface PlannedAction {
+  id: string
+  clientId: string
+  quarterId: QuarterId
+  year: number
+  month: ActionMonth
+  type: ActionType
+  name: string
+  description?: string
+  scheduledDate?: string        // ISO date
+  status: ActionStatus
+  metadata?: PlannedActionMetadata
+}
+
+export interface AnnualPlan {
+  clientId: string
+  year: number
+  quarters: QuarterTheme[]
+  actions: PlannedAction[]
+}
+
+// ─── Tâches CSM (SCRUD) ─────────────────────────────────────────────────────────
+
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent'
+export type TaskStatus = 'todo' | 'in-progress' | 'done'
+// Catégories étoffées en Phase 6 (qbr / onboarding / wallet / comm / listing)
+export type TaskCategory = 'qbr' | 'onboarding' | 'renewal' | 'comm' | 'wallet' | 'listing' | 'other'
+
+export interface Task {
+  id: string
+  label: string
+  description?: string
+  clientId?: string
+  category?: TaskCategory
+  dueDate?: string                  // ISO date (YYYY-MM-DD)
+  priority: TaskPriority
+  status: TaskStatus
+  order: number                     // pour drag-and-drop
+  createdAt: string                 // ISO
+  updatedAt?: string                // ISO
 }
 
 // ─── Helpers UI ─────────────────────────────────────────────────────────────────

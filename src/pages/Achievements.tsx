@@ -1,15 +1,14 @@
 import { motion } from 'framer-motion'
 import { useClients } from '../hooks/useClients'
 import { useGamification, BADGES, getLevelThreshold } from '../hooks/useGamification'
-import { JoyDrop } from '../components/JoyDrop'
 
-const BADGE_COLORS: Record<string, string> = {
-  'first-kickoff':   'border-joy-pink-300 bg-joy-pink-50',
-  '10-rdv':          'border-joy-pink-400 bg-joy-pink-50',
-  'onboarding-hero': 'border-purple-300 bg-purple-50',
-  'churn-shield':    'border-sky-300 bg-sky-50',
-  'upsell-pro':      'border-joy-yellow-400 bg-joy-yellow-50',
-  'joy-legend':      'border-amber-400 bg-amber-50',
+const BADGE_TONE: Record<string, string> = {
+  'first-kickoff':   'bg-status-info-bg border-status-info/40',
+  '10-rdv':          'bg-status-info-bg border-status-info/40',
+  'onboarding-hero': 'bg-status-run-bg border-status-run/40',
+  'churn-shield':    'bg-status-info-bg border-status-info/40',
+  'upsell-pro':      'bg-status-notice-bg border-status-notice/40',
+  'joy-legend':      'bg-status-notice-bg border-status-notice/40',
 }
 
 export default function Achievements() {
@@ -22,51 +21,56 @@ export default function Achievements() {
     : 100
 
   return (
-    <div className="animate-fade-in space-y-8 pb-10">
-
+    <div className="animate-fade-in space-y-6 pb-10 max-w-[1480px]">
       {/* Header */}
-      <div className="flex items-center gap-5">
-        <JoyDrop mood="excellent" size={72} animate />
+      <div className="flex items-center gap-4">
+        <div
+          className="w-14 h-14 rounded-[16px] grid place-items-center text-3xl flex-shrink-0"
+          style={{ background: 'var(--teale-gradient)' }}
+        >
+          🏆
+        </div>
         <div>
-          <h1 className="font-display font-bold text-4xl text-ink-900">Mes badges</h1>
-          <p className="font-display italic text-lg text-ink-500 mt-0.5">
-            {progress.unlockedBadges.length}/{BADGES.length} badges débloqués
+          <h1 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433]">Mes badges</h1>
+          <p className="text-[12.5px] text-ink-muted mt-0.5">
+            {progress.unlockedBadges.length} / {BADGES.length} badges débloqués
           </p>
         </div>
       </div>
 
       {/* Niveau */}
-      <div
-        className="rounded-3xl border-2 border-white shadow-md p-6"
-        style={{ background: 'linear-gradient(135deg, #FFE0E6 0%, #FFF3C4 50%, #FFF0F3 100%)' }}
-      >
-        <div className="flex items-center gap-4">
+      <div className="bg-white border border-teale-border rounded-teale-lg p-6 relative overflow-hidden">
+        <div
+          className="absolute -bottom-12 -right-12 w-40 h-40 rounded-full opacity-30 blur-3xl pointer-events-none"
+          style={{ background: 'var(--teale-gradient)' }}
+        />
+        <div className="relative flex items-center gap-4">
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-md flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)' }}
+            className="w-14 h-14 rounded-2xl grid place-items-center text-3xl flex-shrink-0"
+            style={{ background: 'var(--teale-gradient)' }}
           >
             💎
           </div>
           <div className="flex-1">
-            <div className="flex items-center justify-between">
-              <p className="font-display font-bold text-2xl text-ink-900">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="font-display font-semibold text-xl text-[#1A2433]">
                 {progress.levelName} · Niveau {progress.level}
               </p>
-              <span className="text-sm font-bold text-joy-pink-500 bg-white/70 rounded-full px-3 py-1">
+              <span className="text-xs font-semibold text-[#1A2433] bg-cream rounded-full px-3 py-1 border border-teale-border">
                 🔥 Streak {progress.streakDays}j
               </span>
             </div>
-            <p className="text-ink-500 font-medium mt-1">{progress.xp} XP total</p>
-            <div className="mt-3 h-3 bg-white/60 rounded-full overflow-hidden">
+            <p className="text-ink-muted text-sm font-medium mt-0.5">{progress.xp} XP total</p>
+            <div className="mt-3 h-2 bg-[rgba(26,36,51,0.08)] rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${xpProgress}%` }}
                 transition={{ duration: 1.2, ease: 'easeOut' }}
                 className="h-full rounded-full"
-                style={{ background: 'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)' }}
+                style={{ background: 'var(--teale-gradient)' }}
               />
             </div>
-            <p className="mt-1.5 text-xs text-ink-300 font-medium">
+            <p className="mt-1.5 text-xs text-ink-muted font-medium">
               {progress.xp - xpCurrent} / {xpNext - xpCurrent} XP vers niveau {progress.level + 1}
             </p>
           </div>
@@ -75,32 +79,31 @@ export default function Achievements() {
 
       {/* Badges grid */}
       <div>
-        <h2 className="font-display font-bold text-2xl text-ink-900 mb-4">Trophées</h2>
+        <h2 className="font-display font-semibold text-xl text-[#1A2433] mb-4">Trophées</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {BADGES.map((badge, i) => {
             const unlocked = progress.unlockedBadges.includes(badge.id)
-            const colorClass = BADGE_COLORS[badge.id] ?? 'border-gray-200 bg-gray-50'
+            const tone = BADGE_TONE[badge.id] ?? 'bg-cream border-teale-border'
             return (
               <motion.div
                 key={badge.id}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08, duration: 0.3 }}
-                className={`
-                  rounded-3xl border-[3px] p-6 transition-all
-                  ${unlocked ? colorClass : 'border-dashed border-gray-200 bg-white/40 grayscale'}
-                `}
+                transition={{ delay: i * 0.06, duration: 0.3 }}
+                className={`rounded-teale border p-5 transition-all ${
+                  unlocked ? tone : 'border-dashed border-teale-border bg-white grayscale opacity-60'
+                }`}
               >
-                <div className="flex items-start gap-4">
-                  <span className="text-5xl leading-none flex-shrink-0">{badge.emoji}</span>
-                  <div>
-                    <p className={`font-display font-bold text-lg ${unlocked ? 'text-ink-900' : 'text-ink-300'}`}>
+                <div className="flex items-start gap-3">
+                  <span className="text-4xl leading-none flex-shrink-0">{badge.emoji}</span>
+                  <div className="min-w-0">
+                    <p className={`font-display font-semibold text-base ${unlocked ? 'text-[#1A2433]' : 'text-ink-muted'}`}>
                       {badge.name}
                     </p>
-                    <p className={`text-sm mt-1 ${unlocked ? 'text-ink-500' : 'text-ink-300'}`}>
+                    <p className={`text-sm mt-0.5 ${unlocked ? 'text-ink-soft' : 'text-ink-muted'}`}>
                       {badge.description}
                     </p>
-                    <p className={`text-xs font-bold mt-2 ${unlocked ? 'text-joy-pink-500' : 'text-ink-300'}`}>
+                    <p className={`text-xs font-semibold mt-2 ${unlocked ? 'text-status-run' : 'text-ink-muted'}`}>
                       {unlocked ? '✅ Débloqué !' : `🔒 ${badge.condition}`}
                     </p>
                   </div>
@@ -112,8 +115,8 @@ export default function Achievements() {
       </div>
 
       {/* Règles XP */}
-      <div className="glass-card rounded-3xl p-6">
-        <h2 className="font-display font-bold text-xl text-ink-900 mb-4">Comment gagner des XP ?</h2>
+      <div className="bg-white border border-teale-border rounded-teale p-6">
+        <h2 className="font-display font-semibold text-lg text-[#1A2433] mb-4">Comment gagner des XP ?</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             { action: 'RDV réalisé',                    xp: '+10 XP' },
@@ -123,12 +126,9 @@ export default function Achievements() {
             { action: 'Upsell validé',                  xp: '+100 XP' },
             { action: 'Client de "À risque" vers "Bon"', xp: '+50 XP' },
           ].map(({ action, xp }) => (
-            <div key={action} className="flex items-center justify-between bg-white/60 rounded-2xl px-4 py-3">
-              <span className="text-sm font-semibold text-ink-700">{action}</span>
-              <span
-                className="text-sm font-bold rounded-full px-3 py-0.5"
-                style={{ background: 'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)', color: 'white' }}
-              >
+            <div key={action} className="flex items-center justify-between bg-cream border border-teale-border rounded-xl px-4 py-3">
+              <span className="text-sm font-medium text-ink-soft">{action}</span>
+              <span className="text-xs font-semibold rounded-full px-2.5 py-0.5 bg-[#1A2433] text-white">
                 {xp}
               </span>
             </div>

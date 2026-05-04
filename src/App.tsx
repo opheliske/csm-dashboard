@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
+import { PortalLayout } from './components/portal/PortalLayout'
 import Dashboard from './pages/Dashboard'
 import Clients from './pages/Clients'
 import ClientDetail from './pages/ClientDetail'
@@ -7,19 +8,42 @@ import CatalogueAteliers from './pages/CatalogueAteliers'
 import CatalogueKits from './pages/CatalogueKits'
 import Achievements from './pages/Achievements'
 import Preview from './pages/Preview'
+import Demandes from './pages/Demandes'
+import ClientPlanningPage from './features/planning/ClientPlanningPage'
+import PortalHome from './pages/portal/PortalHome'
+import PortalPlan from './pages/portal/PortalPlan'
+import PortalHistory from './pages/portal/PortalHistory'
+import PortalAteliers from './pages/portal/PortalAteliers'
+import PortalKits from './pages/portal/PortalKits'
+import PortalFAQ from './pages/portal/PortalFAQ'
+import PortalPlanning from './pages/portal/PortalPlanning'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Espace CSM */}
         <Route element={<Layout />}>
           <Route path="/"                       element={<Dashboard />} />
           <Route path="/preview"                element={<Preview />} />
           <Route path="/clients"                element={<Clients />} />
           <Route path="/client/:id"             element={<ClientDetail />} />
+          <Route path="/clients/:clientId/planning" element={<ClientPlanningPage />} />
           <Route path="/catalogue/ateliers"     element={<CatalogueAteliers />} />
           <Route path="/catalogue/kits"         element={<CatalogueKits />} />
           <Route path="/achievements"           element={<Achievements />} />
+          <Route path="/demandes"               element={<Demandes />} />
+        </Route>
+
+        {/* Espace client (portail) */}
+        <Route path="/portail/:clientId" element={<PortalLayout />}>
+          <Route index               element={<PortalHome />} />
+          <Route path="plan"         element={<PortalPlan />} />
+          <Route path="historique"   element={<PortalHistory />} />
+          <Route path="ateliers"     element={<PortalAteliers />} />
+          <Route path="kits"         element={<PortalKits />} />
+          <Route path="planning"     element={<PortalPlanning />} />
+          <Route path="faq"          element={<PortalFAQ />} />
         </Route>
       </Routes>
     </BrowserRouter>

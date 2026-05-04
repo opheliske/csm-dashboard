@@ -47,13 +47,13 @@ export function CelebrationOverlay({ celebration, onDone }: CelebrationOverlayPr
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
           transition={{ type: 'spring', stiffness: 300, damping: 22 }}
           className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 glass-card rounded-3xl px-6 py-4 shadow-2xl border border-white/80 cursor-pointer"
-          style={{ boxShadow: '0 8px 40px rgba(255,107,138,0.25)' }}
+          style={{ boxShadow: 'var(--teale-shadow)' }}
           onClick={onDone}
         >
           <JoyDrop mood="excellent" size={56} animate />
           <div>
             {celebration.xp && (
-              <span className="inline-block mb-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-joy text-white">
+              <span className="inline-block mb-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#1A2433] text-white">
                 +{celebration.xp} XP
               </span>
             )}

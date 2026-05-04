@@ -83,7 +83,7 @@ function SelectKitModal({ open, onClose, onSave, currentPhase }: {
               const cible = CIBLES.find((c) => c.value === (kit.cible ?? 'tous'))
               return (
                 <button key={kit.id} type="button" onClick={() => setSelected(kit)}
-                  className={`w-full text-left rounded-2xl border p-3 transition-all hover:bg-white/60 ${selected?.id === kit.id ? 'border-joy-pink-300 bg-joy-pink-50' : 'border-white/60 bg-white/30'}`}>
+                  className={`w-full text-left rounded-xl border p-3 transition-all hover:bg-cream ${selected?.id === kit.id ? 'border-[#1A2433] bg-cream' : 'border-teale-border bg-white'}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-bold text-ink-900">{kit.titre}</p>
@@ -213,9 +213,9 @@ export function KitsTab({ client, onAddKit, onDeleteKit }: KitsTabProps) {
             const kit   = getKit(kp.kitId)
             const cible = CIBLES.find((c) => c.value === (kp.cible ?? kit?.cible ?? 'tous'))
             return (
-              <div key={kp.id} className="group rounded-2xl border border-white/60 bg-white/40 p-4 hover:bg-white/60 transition-all">
+              <div key={kp.id} className="group rounded-xl border border-teale-border bg-white p-4 hover:bg-cream transition-all">
                 <div className="flex items-start gap-3">
-                  <Package className="h-4 w-4 text-joy-pink-400 shrink-0 mt-0.5" />
+                  <Package className="h-4 w-4 text-status-info shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-ink-900 truncate">{kit?.titre ?? 'Kit inconnu'}</p>
                     <div className="mt-1.5 flex items-center gap-2 flex-wrap">
@@ -234,7 +234,7 @@ export function KitsTab({ client, onAddKit, onDeleteKit }: KitsTabProps) {
                         Partagé le {formatDate(kp.datePartage)}
                       </span>
                       {kp.dateEnvoiPlanifie && (
-                        <span className="flex items-center gap-1 text-xs font-bold text-joy-pink-500">
+                        <span className="flex items-center gap-1 text-xs font-bold text-status-info">
                           <Calendar className="h-3 w-3" />
                           Envoi prévu le {formatDate(kp.dateEnvoiPlanifie)}
                         </span>

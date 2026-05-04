@@ -220,6 +220,111 @@ export function useClients() {
     [setClients]
   )
 
+  // ─── Plan d'action ─────────────────────────────────────────────────────────────
+
+  const addActionPlanItem = useCallback(
+    (clientId: string, item: Omit<import('../types').ActionPlanItem, 'id' | 'dateCreation'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? {
+                ...c,
+                actionPlan: [
+                  ...(c.actionPlan ?? []),
+                  { ...item, id: generateId(), dateCreation: new Date().toISOString().split('T')[0] },
+                ],
+              }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const updateActionPlanItem = useCallback(
+    (clientId: string, itemId: string, data: Partial<import('../types').ActionPlanItem>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? {
+                ...c,
+                actionPlan: (c.actionPlan ?? []).map((a) => (a.id === itemId ? { ...a, ...data } : a)),
+              }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const deleteActionPlanItem = useCallback(
+    (clientId: string, itemId: string) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, actionPlan: (c.actionPlan ?? []).filter((a) => a.id !== itemId) }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  // ─── Demandes d'atelier ────────────────────────────────────────────────────────
+
+  const addAtelierRequest = useCallback(
+    (clientId: string, req: Omit<import('../types').AtelierRequest, 'id' | 'dateCreation' | 'statut'>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? {
+                ...c,
+                atelierRequests: [
+                  ...(c.atelierRequests ?? []),
+                  {
+                    ...req,
+                    id: generateId(),
+                    statut: 'demandé',
+                    dateCreation: new Date().toISOString().split('T')[0],
+                  },
+                ],
+              }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const updateAtelierRequest = useCallback(
+    (clientId: string, reqId: string, data: Partial<import('../types').AtelierRequest>) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? {
+                ...c,
+                atelierRequests: (c.atelierRequests ?? []).map((r) => (r.id === reqId ? { ...r, ...data } : r)),
+              }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
+  const deleteAtelierRequest = useCallback(
+    (clientId: string, reqId: string) => {
+      setClients((prev) =>
+        prev.map((c) =>
+          c.id === clientId
+            ? { ...c, atelierRequests: (c.atelierRequests ?? []).filter((r) => r.id !== reqId) }
+            : c
+        )
+      )
+    },
+    [setClients]
+  )
+
   return {
     clients,
     getClient,
@@ -239,5 +344,11 @@ export function useClients() {
     addUpsell,
     updateUpsell,
     deleteUpsell,
+    addActionPlanItem,
+    updateActionPlanItem,
+    deleteActionPlanItem,
+    addAtelierRequest,
+    updateAtelierRequest,
+    deleteAtelierRequest,
   }
 }

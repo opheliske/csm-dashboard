@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Textarea } from '../components/ui/textarea'
 import { format, parseISO, isFuture, differenceInDays } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import type { CatalogueKit, FormatKit, CibleKit, LetsTalk } from '../types'
+import type { CatalogueKit, FormatKit, CibleKit } from '../types'
+import { LETS_TALK_SESSIONS } from '../data/tealeNews'
 
 // ─── Config ─────────────────────────────────────────────────────────────────────
 
@@ -44,12 +45,7 @@ const CIBLE_STYLE: Record<CibleKit, string> = {
   codir:    'bg-purple-100 text-purple-700',
 }
 
-// Let's Talk Teale — prochaines sessions (configurable ici)
-const LETS_TALK_SESSIONS: LetsTalk[] = [
-  { id: 'lt-1', titre: 'Let\'s Talk Teale — Mai 2026',    date: '2026-05-15', description: 'Session mensuelle collaborateurs — focus burn-out' },
-  { id: 'lt-2', titre: 'Let\'s Talk Teale — Juin 2026',   date: '2026-06-19', description: 'Session mensuelle collaborateurs — relations au travail' },
-  { id: 'lt-3', titre: 'Let\'s Talk Teale — Juillet 2026',date: '2026-07-17', description: 'Session mensuelle collaborateurs — charge mentale' },
-]
+// Source : src/data/tealeNews.ts (partagé entre l'espace CSM et le portail client)
 
 // ─── Calendrier Let's Talk ──────────────────────────────────────────────────────
 
@@ -61,15 +57,15 @@ function LetsTalkCalendar({ kits }: { kits: CatalogueKit[] }) {
   const ltKits = kits.filter((k) => k.thematique === 'Let\'s Talk')
 
   return (
-    <div className="glass-card rounded-3xl p-6 mb-6">
+    <div className="bg-white border border-teale-border rounded-teale p-6 mb-6">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl"
-          style={{ background: 'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)' }}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl"
+          style={{ background: 'var(--teale-gradient-soft)' }}>
           📅
         </div>
         <div>
-          <h2 className="font-display font-bold text-xl text-ink-900">Prochains Let's Talk Teale</h2>
-          <p className="text-sm text-ink-300">Sessions mensuelles collaborateurs</p>
+          <h2 className="font-display font-semibold text-xl text-[#1A2433]">Prochains Let's Talk Teale</h2>
+          <p className="text-[12.5px] text-ink-muted">Sessions mensuelles collaborateurs</p>
         </div>
       </div>
 
@@ -78,26 +74,27 @@ function LetsTalkCalendar({ kits }: { kits: CatalogueKit[] }) {
           const jours = differenceInDays(parseISO(lt.date), new Date())
           const associatedKits = ltKits.filter((k) => k.letsTalkId === lt.id || !k.letsTalkId)
           return (
-            <div key={lt.id} className="rounded-2xl border-2 border-white bg-white/60 p-4">
+            <div key={lt.id} className="rounded-xl border border-teale-border bg-cream p-4">
               <div className="flex items-start justify-between gap-2 mb-2">
-                <p className="font-display font-bold text-base text-ink-900 leading-tight">{lt.titre}</p>
-                <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold bg-joy-pink-100 text-joy-pink-600">
+                <p className="font-display font-semibold text-base text-[#1A2433] leading-tight">{lt.titre}</p>
+                <span className="shrink-0 status-pill info">
+                  <span className="dot" />
                   J-{jours}
                 </span>
               </div>
-              <p className="text-sm text-ink-500 mb-1">{format(parseISO(lt.date), 'd MMMM yyyy', { locale: fr })}</p>
-              {lt.description && <p className="text-xs text-ink-300 mb-3 line-clamp-2">{lt.description}</p>}
+              <p className="text-sm text-ink-soft mb-1">{format(parseISO(lt.date), 'd MMMM yyyy', { locale: fr })}</p>
+              {lt.description && <p className="text-xs text-ink-muted mb-3 line-clamp-2">{lt.description}</p>}
               {associatedKits.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-300">Kits associés</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">Kits associés</p>
                   {associatedKits.slice(0, 2).map((k) => (
-                    <div key={k.id} className="flex items-center gap-1.5 text-xs text-ink-500">
-                      <Package className="h-3 w-3 text-joy-pink-400 shrink-0" />
+                    <div key={k.id} className="flex items-center gap-1.5 text-xs text-ink-soft">
+                      <Package className="h-3 w-3 text-status-info shrink-0" />
                       <span className="truncate">{k.titre}</span>
                     </div>
                   ))}
                   {associatedKits.length > 2 && (
-                    <p className="text-xs text-ink-300">+{associatedKits.length - 2} autres</p>
+                    <p className="text-xs text-ink-muted">+{associatedKits.length - 2} autres</p>
                   )}
                 </div>
               )}
@@ -276,7 +273,7 @@ function KitCard({ kit, onEdit, onDelete }: { kit: CatalogueKit; onEdit: () => v
   }
 
   return (
-    <Card className="group glass-card rounded-3xl border-white/60 shadow-sm hover:shadow-md transition-all">
+    <Card className="group bg-white rounded-teale border border-teale-border shadow-sm hover:shadow-teale transition-all">
       <CardContent className="p-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
@@ -322,7 +319,7 @@ function KitCard({ kit, onEdit, onDelete }: { kit: CatalogueKit; onEdit: () => v
           <div className="mt-3">
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="flex items-center gap-1 text-xs font-bold text-joy-pink-500 hover:text-joy-pink-600"
+              className="flex items-center gap-1 text-xs font-bold text-[#1A2433] hover:underline"
             >
               {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
               {expanded ? 'Masquer le contenu' : 'Voir le contenu'}
@@ -339,7 +336,7 @@ function KitCard({ kit, onEdit, onDelete }: { kit: CatalogueKit; onEdit: () => v
         <div className="mt-4 flex items-center gap-3">
           {kit.lien && (
             <a href={kit.lien} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs font-bold text-joy-pink-500 hover:text-joy-pink-600">
+              className="flex items-center gap-1 text-xs font-bold text-[#1A2433] hover:underline">
               <ExternalLink className="h-3.5 w-3.5" />
               Accéder au kit
             </a>
@@ -386,8 +383,8 @@ export default function CatalogueKits() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display font-bold text-3xl text-ink-900">Kits de communication</h1>
-          <p className="text-sm text-ink-300 font-medium mt-1">{kits.length} kit{kits.length !== 1 ? 's' : ''} disponibles</p>
+          <h1 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433]">Kits de communication</h1>
+          <p className="text-[12.5px] text-ink-muted mt-0.5">{kits.length} kit{kits.length !== 1 ? 's' : ''} disponibles</p>
         </div>
         <button className="btn-primary" onClick={() => { setEditing(null); setFormOpen(true) }}>
           <Plus className="h-4 w-4" />
@@ -402,25 +399,25 @@ export default function CatalogueKits() {
       <div className="mb-5 flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-300" />
-          <Input className="pl-9 rounded-2xl glass-card border-white/60" placeholder="Rechercher dans les kits..."
+          <Input className="pl-9 rounded-full bg-white border-teale-border" placeholder="Rechercher dans les kits..."
             value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={filterFormat} onValueChange={setFilterFormat}>
-          <SelectTrigger className="w-44 rounded-2xl glass-card border-white/60"><SelectValue placeholder="Format" /></SelectTrigger>
+          <SelectTrigger className="w-44 rounded-full bg-white border-teale-border"><SelectValue placeholder="Format" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous les formats</SelectItem>
             {FORMATS.map((f) => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filterCible} onValueChange={setFilterCible}>
-          <SelectTrigger className="w-40 rounded-2xl glass-card border-white/60"><SelectValue placeholder="Audience" /></SelectTrigger>
+          <SelectTrigger className="w-40 rounded-full bg-white border-teale-border"><SelectValue placeholder="Audience" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes audiences</SelectItem>
             {CIBLES.map((c) => <SelectItem key={c.value} value={c.value}>{c.emoji} {c.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filterTheme} onValueChange={setFilterTheme}>
-          <SelectTrigger className="w-44 rounded-2xl glass-card border-white/60"><SelectValue placeholder="Thématique" /></SelectTrigger>
+          <SelectTrigger className="w-44 rounded-full bg-white border-teale-border"><SelectValue placeholder="Thématique" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes</SelectItem>
             {themes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
@@ -463,7 +460,7 @@ export default function CatalogueKits() {
           <p className="text-sm text-ink-500">"{deleteConfirm?.titre}" sera définitivement supprimé.</p>
           <DialogFooter>
             <button className="btn-secondary" onClick={() => setDeleteConfirm(null)}>Annuler</button>
-            <button className="btn-primary" style={{ background: '#ef4444' }} onClick={() => {
+            <button className="btn-primary" style={{ background: '#C0392B', borderColor: '#C0392B' }} onClick={() => {
               if (deleteConfirm) { deleteKit(deleteConfirm.id); addToast('Kit supprimé', 'info') }
               setDeleteConfirm(null)
             }}>Supprimer</button>

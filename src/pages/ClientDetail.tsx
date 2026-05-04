@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { ArrowLeft, Building2, Users, Calendar, ExternalLink, Plus, Trash2, BarChart3 } from 'lucide-react'
+import { ArrowLeft, Building2, Users, Calendar, ExternalLink, Plus, Trash2, BarChart3, Eye, CalendarRange } from 'lucide-react'
 import { useClients } from '../hooks/useClients'
 import { useAppToast } from '../components/layout/Layout'
 import { Card, CardContent } from '../components/ui/card'
@@ -13,6 +13,8 @@ import { SanteTab } from '../components/client/tabs/SanteTab'
 import { KitsTab } from '../components/client/tabs/KitsTab'
 import { AteliersTab } from '../components/client/tabs/AteliersTab'
 import { UpsellTab } from '../components/client/tabs/UpsellTab'
+import { ActionPlanTab } from '../components/client/tabs/ActionPlanTab'
+import { RequestsTab } from '../components/client/tabs/RequestsTab'
 import { JoyDrop, mapHealthToMood } from '../components/JoyDrop'
 import { PhasePill } from '../components/ui/PhasePill'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
@@ -124,8 +126,8 @@ function QBRHistory({ docs, onAdd, onDelete }: {
         <div className="space-y-3">
           {sorted.map((doc) => (
             <div key={doc.id} className="group flex items-start gap-3 rounded-2xl border border-white/60 bg-white/40 p-4 hover:bg-white/60 transition-all">
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0"
-                style={{ background: 'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)' }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
+                style={{ background: 'var(--teale-gradient-soft)' }}>
                 📊
               </div>
               <div className="flex-1 min-w-0">
@@ -138,7 +140,7 @@ function QBRHistory({ docs, onAdd, onDelete }: {
               <div className="flex items-center gap-1 shrink-0">
                 {doc.lien && (
                   <a href={doc.lien} target="_blank" rel="noopener noreferrer"
-                    className="p-1.5 rounded-xl hover:bg-white/60 text-ink-300 hover:text-joy-pink-500 transition-colors">
+                    className="p-1.5 rounded-xl hover:bg-cream text-ink-muted hover:text-[#1A2433] transition-colors">
                     <ExternalLink className="h-4 w-4" />
                   </a>
                 )}
@@ -170,6 +172,8 @@ export default function ClientDetail() {
     addAtelier,
     addSante,
     addUpsell, updateUpsell, deleteUpsell,
+    addActionPlanItem, updateActionPlanItem, deleteActionPlanItem,
+    updateAtelierRequest, deleteAtelierRequest,
   } = useClients()
 
   const client = getClient(id ?? '')
@@ -219,34 +223,59 @@ export default function ClientDetail() {
 
       {/* Breadcrumb */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-sm text-ink-300 font-medium">
-          <Link to="/" className="hover:text-joy-pink-500 transition-colors">Dashboard</Link>
+        <div className="flex items-center gap-2 text-sm text-ink-muted font-medium">
+          <Link to="/" className="hover:text-[#1A2433] transition-colors">Dashboard</Link>
           <span>/</span>
-          <span className="text-ink-700">{client.nom}</span>
+          <span className="text-[#1A2433]">{client.nom}</span>
         </div>
-        {/* Bouton backoffice */}
-        <a
-          href={`${TEALE_BACKOFFICE_URL}?client=${encodeURIComponent(client.nom)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-secondary text-sm"
-        >
-          <ExternalLink className="h-4 w-4" />
-          Backoffice Teale
-        </a>
+        <div className="flex items-center gap-2">
+          {/* Bouton planning trimestriel */}
+          <Link
+            to={`/clients/${client.id}/planning`}
+            className="btn-secondary text-sm"
+          >
+            <CalendarRange className="h-4 w-4" />
+            Planning thématique
+          </Link>
+          {/* Bouton vue portail client */}
+          <a
+            href={`/portail/${client.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary text-sm"
+          >
+            <Eye className="h-4 w-4" />
+            Voir le portail client
+          </a>
+          {/* Bouton backoffice */}
+          <a
+            href={`${TEALE_BACKOFFICE_URL}?client=${encodeURIComponent(client.nom)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary text-sm"
+          >
+            <ExternalLink className="h-4 w-4" />
+            Backoffice Teale
+          </a>
+        </div>
       </div>
 
       {/* Header client */}
-      <div className="glass-card rounded-3xl p-6">
+      <div className="bg-white border border-teale-border rounded-teale p-6">
         <div className="flex items-start gap-6 flex-wrap">
-          <JoyDrop mood={mood} size={120} animate />
+          <div
+            className="w-[120px] h-[120px] rounded-[22px] grid place-items-center text-5xl shrink-0"
+            style={{ background: 'var(--teale-gradient-soft)' }}
+          >
+            <JoyDrop mood={mood} size={96} animate />
+          </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-2">
-              <h1 className="font-display font-bold text-3xl text-ink-900">{client.nom}</h1>
+              <h1 className="font-display font-semibold text-[28px] tracking-[-0.01em] text-[#1A2433]">{client.nom}</h1>
               <PhasePill phase={client.phaseActuelle} />
             </div>
-            <div className="flex items-center gap-4 text-sm text-ink-500 font-medium flex-wrap">
+            <div className="flex items-center gap-4 text-sm text-ink-soft font-medium flex-wrap">
               <span className="flex items-center gap-1.5"><Building2 className="h-4 w-4" />{client.secteur}</span>
               <span className="flex items-center gap-1.5"><Users className="h-4 w-4" />{client.nbCollaborateurs.toLocaleString('fr-FR')} collaborateurs</span>
               <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{formatDate(client.dateDebutContrat)} → {formatDate(client.dateFinContrat)}</span>
@@ -254,14 +283,14 @@ export default function ClientDetail() {
 
             {/* Sélecteur humeur */}
             <div className="mt-4">
-              <p className="text-xs font-bold text-ink-300 uppercase tracking-wider mb-2">Comment va ton client aujourd'hui ?</p>
-              <div className="flex items-center gap-3 flex-wrap">
+              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-[0.08em] mb-2">Comment va ton client aujourd'hui ?</p>
+              <div className="flex items-center gap-2 flex-wrap">
                 {MOOD_SELECTOR.map(({ mood: m, niveau, label }) => (
                   <button key={m} onClick={() => handleMoodSelect(niveau)}
-                    className={`flex flex-col items-center gap-1 p-2 rounded-2xl transition-all hover:scale-105
-                      ${client.santeActuelle === niveau ? 'bg-white shadow-md ring-2 ring-joy-pink-300' : 'hover:bg-white/60'}`}>
-                    <JoyDrop mood={m} size={40} animate={false} />
-                    <span className="text-[10px] font-bold text-ink-500">{label}</span>
+                    className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all hover:scale-105 border
+                      ${client.santeActuelle === niveau ? 'bg-cream border-[#1A2433]' : 'border-transparent hover:bg-cream'}`}>
+                    <JoyDrop mood={m} size={36} animate={false} />
+                    <span className="text-[10px] font-semibold text-ink-soft">{label}</span>
                   </button>
                 ))}
               </div>
@@ -272,9 +301,9 @@ export default function ClientDetail() {
           <div className="flex flex-col items-end gap-3 shrink-0">
             <ChurnCountdown client={client} />
             <div className="flex items-center gap-2">
-              <span className="text-xs text-ink-300 font-medium">Phase :</span>
+              <span className="text-xs text-ink-muted font-medium">Phase :</span>
               <Select value={client.phaseActuelle} onValueChange={(v) => { updateClient(client.id, { phaseActuelle: v as Phase }); addToast(`Phase : ${v}`) }}>
-                <SelectTrigger className="h-8 w-36 text-xs rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-8 w-36 text-xs rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{PHASES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -284,12 +313,26 @@ export default function ClientDetail() {
 
       {/* Onglets */}
       <Tabs defaultValue={client.phaseActuelle.toLowerCase()}>
-        <TabsList className="mb-2 glass-card rounded-2xl border border-white/60 p-1 flex-wrap h-auto gap-1">
-          <TabsTrigger value="kickoff"    className="rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-joy-pink-100 data-[state=active]:to-joy-yellow-100">🚀 Kickoff</TabsTrigger>
-          <TabsTrigger value="onboarding" className="rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-100 data-[state=active]:to-purple-200">🌱 Onboarding</TabsTrigger>
-          <TabsTrigger value="run"        className="rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-100 data-[state=active]:to-green-200">⚡ Run</TabsTrigger>
-          <TabsTrigger value="renew"      className="rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-100 data-[state=active]:to-orange-200">♻️ Renew</TabsTrigger>
-          <TabsTrigger value="qbr"        className="rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-joy-pink-100 data-[state=active]:to-joy-pink-200">📊 QBR</TabsTrigger>
+        <TabsList className="mb-2 bg-white border border-teale-border rounded-full p-1 flex-wrap h-auto gap-1">
+          <TabsTrigger value="kickoff"    className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">🚀 Kickoff</TabsTrigger>
+          <TabsTrigger value="onboarding" className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">🌱 Onboarding</TabsTrigger>
+          <TabsTrigger value="run"        className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">⚡ Run</TabsTrigger>
+          <TabsTrigger value="renew"      className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">♻️ Renew</TabsTrigger>
+          <TabsTrigger value="qbr"        className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">📊 QBR</TabsTrigger>
+          <Link
+            to={`/clients/${client.id}/planning`}
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft hover:text-[#1A2433] transition-colors"
+          >
+            📅 Planning →
+          </Link>
+          <TabsTrigger value="demandes"   className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">
+            ✉️ Demandes
+            {(client.atelierRequests ?? []).filter((r) => r.statut === 'demandé').length > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-status-risk text-white text-[10px] font-bold px-1">
+                {(client.atelierRequests ?? []).filter((r) => r.statut === 'demandé').length}
+              </span>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         {/* Onglets par phase */}
@@ -297,7 +340,22 @@ export default function ClientDetail() {
           <TabsContent key={phase} value={phase.toLowerCase()}>
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
-              <Card className="rounded-3xl border-white/60 glass-card shadow-sm">
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
+                <CardContent className="p-5">
+                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#1A2433]" />Plan d'action
+                  </h3>
+                  <ActionPlanTab
+                    items={(client.actionPlan ?? []).filter((a) => a.phase === phase)}
+                    phase={phase}
+                    onAdd={(item) => { addActionPlanItem(client.id, { ...item, phase }); addToast('Action ajoutée') }}
+                    onUpdate={(id, data) => { updateActionPlanItem(client.id, id, data); addToast('Action mise à jour') }}
+                    onDelete={(id) => { deleteActionPlanItem(client.id, id); addToast('Action supprimée', 'info') }}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
                 <CardContent className="p-5">
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />RDV
@@ -309,7 +367,7 @@ export default function ClientDetail() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-white/60 glass-card shadow-sm">
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
                 <CardContent className="p-5">
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />Notes
@@ -322,7 +380,7 @@ export default function ClientDetail() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-white/60 glass-card shadow-sm">
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
                 <CardContent className="p-5">
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-violet-400" />Kits de communication
@@ -335,7 +393,7 @@ export default function ClientDetail() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-white/60 glass-card shadow-sm">
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
                 <CardContent className="p-5">
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />Ateliers collaborateurs
@@ -347,7 +405,7 @@ export default function ClientDetail() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-white/60 glass-card shadow-sm xl:col-span-2">
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
                 <CardContent className="p-5">
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-red-400" />État de santé
@@ -359,7 +417,7 @@ export default function ClientDetail() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-white/60 glass-card shadow-sm xl:col-span-2">
+              <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
                 <CardContent className="p-5">
                   <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />Opportunités d'upsell
@@ -385,7 +443,7 @@ export default function ClientDetail() {
 
         {/* Onglet QBR */}
         <TabsContent value="qbr">
-          <Card className="rounded-3xl border-white/60 glass-card shadow-sm">
+          <Card className="rounded-teale border-teale-border bg-white shadow-sm">
             <CardContent className="p-6">
               <h3 className="font-display font-bold text-xl mb-6 flex items-center gap-2">
                 <span className="text-2xl">📊</span>
@@ -395,6 +453,23 @@ export default function ClientDetail() {
                 docs={client.qbrDocuments ?? []}
                 onAdd={handleAddQBR}
                 onDelete={handleDeleteQBR}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Onglet Demandes */}
+        <TabsContent value="demandes">
+          <Card className="rounded-teale border-teale-border bg-white shadow-sm">
+            <CardContent className="p-6">
+              <h3 className="font-display font-bold text-xl mb-6 flex items-center gap-2">
+                <span className="text-2xl">✉️</span>
+                Demandes du client
+              </h3>
+              <RequestsTab
+                requests={client.atelierRequests ?? []}
+                onUpdate={(id, data) => { updateAtelierRequest(client.id, id, data); addToast('Demande mise à jour') }}
+                onDelete={(id) => { deleteAtelierRequest(client.id, id); addToast('Demande supprimée', 'info') }}
               />
             </CardContent>
           </Card>

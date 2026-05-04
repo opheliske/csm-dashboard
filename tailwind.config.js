@@ -18,6 +18,25 @@ export default {
         accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
         popover: { DEFAULT: 'hsl(var(--popover))', foreground: 'hsl(var(--popover-foreground))' },
         card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+
+        // ─── Teale design system (maquette redesign) ──────────────────────────
+        cream: '#FAF6F0',
+        'ink-soft': '#5A6373',
+        'ink-muted': '#8B92A1',
+        'teale-border': 'rgba(26,36,51,0.08)',
+        'teale-border-strong': 'rgba(26,36,51,0.14)',
+        status: {
+          run: '#2F8F5C',
+          'run-bg': '#DDF0E4',
+          risk: '#C0392B',
+          'risk-bg': '#FBE4E0',
+          notice: '#B8841C',
+          'notice-bg': '#F7EFD9',
+          info: '#2F6F8F',
+          'info-bg': '#DCEAF1',
+        },
+
+        // ─── Joy palette historique (conservée pour compat) ───────────────────
         joy: {
           pink: {
             50:  '#FFF0F3',
@@ -43,7 +62,7 @@ export default {
           cream:    '#FFF8F0',
         },
         ink: {
-          900: '#2A1F35',
+          900: '#1A2433',
           700: '#4A3C5C',
           500: '#6B5E7C',
           300: '#B8ABC5',
@@ -51,12 +70,24 @@ export default {
       },
       fontFamily: {
         display: ['Fraunces', 'serif'],
-        sans:    ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        sans:    ['Inter', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
-        'gradient-joy':    'linear-gradient(135deg, #FF99B1 0%, #FFD84D 100%)',
-        'gradient-sunset': 'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)',
-        'gradient-soft':   'linear-gradient(135deg, #FFE0E6 0%, #FFF3C4 50%, #FFE0E6 100%)',
+        'gradient-teale':      'linear-gradient(115deg, #B650E8 0%, #E68FB6 35%, #F5B891 65%, #FCE3C5 100%)',
+        'gradient-teale-soft': 'linear-gradient(135deg, #FDF1E8 0%, #FCE7E0 50%, #F8DCEA 100%)',
+        'gradient-joy':        'linear-gradient(135deg, #FF99B1 0%, #FFD84D 100%)',
+        'gradient-sunset':     'linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%)',
+        'gradient-soft':       'linear-gradient(135deg, #FFE0E6 0%, #FFF3C4 50%, #FFE0E6 100%)',
+      },
+      boxShadow: {
+        teale: '0 1px 3px rgba(26,36,51,0.04), 0 8px 32px rgba(26,36,51,0.06)',
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
+        teale: '16px',
+        'teale-lg': '22px',
       },
       animation: {
         'fade-in':     'fade-in 0.25s ease-out',
@@ -82,11 +113,6 @@ export default {
           '0%, 100%': { opacity: '0.3', transform: 'scale(0.8)' },
           '50%':      { opacity: '1',   transform: 'scale(1.2)' },
         },
-      },
-      borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
       },
     },
   },

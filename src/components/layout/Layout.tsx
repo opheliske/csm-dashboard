@@ -31,8 +31,8 @@ export function Layout() {
     <ToastContext.Provider value={{ addToast, celebrate }}>
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
-        <main className="flex-1 overflow-y-auto pl-60">
-          <div className="min-h-full p-8">
+        <main className="flex-1 overflow-y-auto md:pl-60">
+          <div className="min-h-full p-4 md:p-8">
             <Outlet />
           </div>
         </main>

@@ -155,8 +155,8 @@ export default function CatalogueAteliers() {
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display font-bold text-3xl text-ink-900">Catalogue ateliers</h1>
-          <p className="text-sm text-ink-300 font-medium mt-1">{ateliers.length} atelier{ateliers.length !== 1 ? 's' : ''} disponibles</p>
+          <h1 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433]">Catalogue ateliers</h1>
+          <p className="text-[12.5px] text-ink-muted mt-0.5">{ateliers.length} atelier{ateliers.length !== 1 ? 's' : ''} disponibles</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {/* Bouton demande Notion */}
@@ -180,18 +180,18 @@ export default function CatalogueAteliers() {
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-300" />
-          <Input className="pl-9 rounded-2xl glass-card border-white/60" placeholder="Rechercher..."
+          <Input className="pl-9 rounded-full bg-white border-teale-border" placeholder="Rechercher..."
             value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={filterFormat} onValueChange={setFilterFormat}>
-          <SelectTrigger className="w-36 rounded-2xl glass-card border-white/60"><SelectValue placeholder="Format" /></SelectTrigger>
+          <SelectTrigger className="w-36 rounded-full bg-white border-teale-border"><SelectValue placeholder="Format" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous formats</SelectItem>
             {FORMATS.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filterTheme} onValueChange={setFilterTheme}>
-          <SelectTrigger className="w-40 rounded-2xl glass-card border-white/60"><SelectValue placeholder="Thématique" /></SelectTrigger>
+          <SelectTrigger className="w-40 rounded-full bg-white border-teale-border"><SelectValue placeholder="Thématique" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes</SelectItem>
             {themes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
@@ -202,7 +202,7 @@ export default function CatalogueAteliers() {
       {/* Grille */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((atelier) => (
-          <Card key={atelier.id} className="group glass-card rounded-3xl border-white/60 shadow-sm hover:shadow-md transition-all">
+          <Card key={atelier.id} className="group bg-white rounded-teale border border-teale-border shadow-sm hover:shadow-teale transition-all">
             <CardContent className="p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
@@ -228,7 +228,7 @@ export default function CatalogueAteliers() {
                     <div className="mt-3">
                       <button
                         onClick={() => setExpandedProg(expandedProg === atelier.id ? null : atelier.id)}
-                        className="text-xs font-bold text-joy-pink-500 hover:text-joy-pink-600"
+                        className="text-xs font-bold text-[#1A2433] hover:underline"
                       >
                         {expandedProg === atelier.id ? '▲ Masquer le programme' : '▼ Voir le programme'}
                       </button>
@@ -246,7 +246,7 @@ export default function CatalogueAteliers() {
                       href={atelier.supportTemplateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 flex items-center gap-1 text-xs font-bold text-joy-pink-500 hover:text-joy-pink-600"
+                      className="mt-3 flex items-center gap-1 text-xs font-bold text-[#1A2433] hover:underline"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       Support / template
@@ -300,7 +300,7 @@ export default function CatalogueAteliers() {
           <p className="text-sm text-ink-500">"{deleteConfirm?.titre}" sera définitivement supprimé.</p>
           <DialogFooter>
             <button className="btn-secondary" onClick={() => setDeleteConfirm(null)}>Annuler</button>
-            <button className="btn-primary" style={{ background: '#ef4444' }} onClick={() => {
+            <button className="btn-primary" style={{ background: '#C0392B', borderColor: '#C0392B' }} onClick={() => {
               if (deleteConfirm) { deleteAtelier(deleteConfirm.id); addToast('Atelier supprimé', 'info') }
               setDeleteConfirm(null)
             }}>Supprimer</button>

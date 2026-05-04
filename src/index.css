@@ -1,3 +1,5 @@
+@import './styles/theme.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -55,10 +57,9 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    background: linear-gradient(135deg, #FFE0E6 0%, #FFF3C4 50%, #FFE0E6 100%);
-    background-attachment: fixed;
-    color: #2A1F35;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: #FAF6F0;
+    color: #1A2433;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
   }
@@ -72,51 +73,47 @@
 }
 
 @layer components {
+  /* ─── Cartes (ex glass-card rose translucide → carte blanche Teale) ───── */
   .glass-card {
-    background: rgba(255, 255, 255, 0.75);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: white;
+    border: 1px solid var(--teale-border);
   }
 
+  /* ─── CTA primaire (ex gradient rose-jaune → pill noir Teale) ────────── */
   .btn-primary {
-    background: linear-gradient(135deg, #FF6B8A 0%, #F5C844 100%);
-    box-shadow: 0 4px 20px rgba(255, 107, 138, 0.35);
-    transition: all 0.3s;
-    border-radius: 1rem;
-    font-weight: 700;
+    background: var(--teale-ink);
     color: white;
-    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--teale-ink);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 600;
+    font-size: 13px;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     cursor: pointer;
-    border: none;
-    font-size: 0.875rem;
+    transition: background 0.15s;
+    font-family: inherit;
   }
+  .btn-primary:hover { background: #000; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(255, 107, 138, 0.45);
-  }
-
+  /* ─── CTA secondaire (ex bordure grise → pill blanc Teale) ───────────── */
   .btn-secondary {
     background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 1rem;
-    font-weight: 700;
-    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--teale-border-strong);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--teale-ink);
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     cursor: pointer;
-    font-size: 0.875rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    transition: background 0.2s;
-    color: #2A1F35;
+    transition: border-color 0.15s;
+    font-family: inherit;
   }
-
-  .btn-secondary:hover {
-    background: #f9fafb;
-  }
+  .btn-secondary:hover { border-color: var(--teale-ink); }
+  .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
 }
