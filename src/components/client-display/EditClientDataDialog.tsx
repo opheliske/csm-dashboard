@@ -27,7 +27,6 @@ interface FormState {
   tkAllocated: string
   tkUnit: 'LT' | 'tokens'
   ltPerUser: string
-  activationRate: string
   formule: FormuleTeale
   joy: boolean
   callOrientation: boolean
@@ -43,7 +42,6 @@ function buildState(client: Client | null): FormState {
     tkAllocated:    client?.tokens?.allocated != null ? String(client.tokens.allocated) : '',
     tkUnit:         client?.tokens?.unit ?? 'LT',
     ltPerUser:      client?.ltPerUser != null ? String(client.ltPerUser) : '',
-    activationRate: client?.activationRate != null ? String(client.activationRate) : '',
     formule:        client?.formule ?? 'Holistique',
     joy:             client?.modules?.joy ?? false,
     callOrientation: client?.modules?.callOrientation ?? false,
@@ -85,7 +83,6 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
           }
     )
     const ltPerUser = parseNumber(form.ltPerUser)
-    const activationRate = parseNumber(form.activationRate)
     const modules: ModulesTeale = {
       joy: form.joy,
       callOrientation: form.callOrientation,
@@ -97,7 +94,6 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
       licenses,
       tokens,
       ltPerUser,
-      activationRate,
       formule: form.formule,
       modules,
     })
@@ -117,29 +113,16 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* ── Financier ──────────────────────────────────────────────── */}
           <Section title="Financier">
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="ARR (€)">
-                <Input
-                  className="rounded-full"
-                  type="number"
-                  min={0}
-                  placeholder="42000"
-                  value={form.arr}
-                  onChange={(e) => update('arr', e.target.value)}
-                />
-              </Field>
-              <Field label="Activation (%)">
-                <Input
-                  className="rounded-full"
-                  type="number"
-                  min={0}
-                  max={100}
-                  placeholder="38"
-                  value={form.activationRate}
-                  onChange={(e) => update('activationRate', e.target.value)}
-                />
-              </Field>
-            </div>
+            <Field label="ARR (€)">
+              <Input
+                className="rounded-full"
+                type="number"
+                min={0}
+                placeholder="42000"
+                value={form.arr}
+                onChange={(e) => update('arr', e.target.value)}
+              />
+            </Field>
           </Section>
 
           {/* ── Licences ───────────────────────────────────────────────── */}

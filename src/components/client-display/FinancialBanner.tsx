@@ -20,13 +20,9 @@ export function FinancialBanner({ client, variant = 'compact' }: FinancialBanner
   const tkRemaining = tk ? tk.allocated - tk.consumed : null
   const tkPctRemaining = tk && tk.allocated > 0 ? (tk.allocated - tk.consumed) / tk.allocated : null
   const tkWarn = tkPctRemaining != null && tkPctRemaining < 0.25 && tk!.allocated > 0
-  const activationCount =
-    client.activationRate != null
-      ? Math.round((client.activationRate / 100) * client.nbCollaborateurs)
-      : null
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 bg-cream border-y border-teale-border">
+    <div className="grid grid-cols-1 sm:grid-cols-3 bg-cream border-y border-teale-border">
       <FinCell
         label="ARR"
         value={arrK != null ? `${arrK} k€` : '—'}
@@ -54,12 +50,6 @@ export function FinancialBanner({ client, variant = 'compact' }: FinancialBanner
             : 'aucun token contractuel'
         }
         valueClass={tkWarn ? 'text-status-notice' : undefined}
-        variant={variant}
-      />
-      <FinCell
-        label="Activation"
-        value={client.activationRate != null ? `${client.activationRate} %` : '—'}
-        sub={activationCount != null ? `${activationCount} collab. actifs` : undefined}
         variant={variant}
       />
     </div>

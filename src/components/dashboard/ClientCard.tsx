@@ -3,9 +3,8 @@ import { cn } from '../../lib/utils'
 import type { Client } from '../../types'
 import {
   getCardStatus,
-  getStatusPills,
   getMetaItems,
-  getContextualCTA,
+  getChurnNoticeLabel,
   getPastActions,
   getUpcomingActions,
   getUpsellDisplay,
@@ -30,11 +29,16 @@ interface ClientCardProps {
   client: Client
 }
 
+const CHURN_TONE_CLASS: Record<'risk' | 'notice' | 'muted', string> = {
+  risk:   'text-status-risk font-semibold',
+  notice: 'text-status-notice font-semibold',
+  muted:  'text-ink-muted',
+}
+
 export function ClientCard({ client }: ClientCardProps) {
   const status = getCardStatus(client)
-  const pills = getStatusPills(client)
   const meta = getMetaItems(client)
-  const cta = getContextualCTA(client)
+  const churn = getChurnNoticeLabel(client)
   const pastActions = getPastActions(client)
   const upcomingActions = getUpcomingActions(client)
   const upsell = getUpsellDisplay(client)
@@ -52,20 +56,12 @@ export function ClientCard({ client }: ClientCardProps) {
         <ClientLogo client={client} size={56} />
 
         <div className="min-w-0">
-          <div className="flex items-center gap-2.5 mb-0.5 flex-wrap">
-            <Link
-              to={`/client/${client.id}`}
-              className="font-semibold text-[15.5px] tracking-[-0.005em] text-[#1A2433] hover:underline"
-            >
-              {client.nom}
-            </Link>
-            {pills.map((p, i) => (
-              <span key={i} className={cn('status-pill', p.tone)}>
-                <span className="dot" />
-                {p.label}
-              </span>
-            ))}
-          </div>
+          <Link
+            to={`/client/${client.id}`}
+            className="font-semibold text-[15.5px] tracking-[-0.005em] text-[#1A2433] hover:underline mb-1 inline-block"
+          >
+            {client.nom}
+          </Link>
           <div className="text-xs text-ink-muted flex gap-2 items-center flex-wrap">
             {meta.map((m, i) => (
               <span key={i} className="flex items-center gap-2">
@@ -73,19 +69,16 @@ export function ClientCard({ client }: ClientCardProps) {
                 <span>{m}</span>
               </span>
             ))}
+            <span className="w-[3px] h-[3px] bg-ink-muted rounded-full opacity-50" />
+            <span className={cn('text-xs', CHURN_TONE_CLASS[churn.tone])}>
+              {churn.text}
+            </span>
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-1.5">
-          <Link to={`/client/${client.id}`} className="teale-cta">
-            {cta.label}
-          </Link>
-          {cta.sub && (
-            <span className={cn('text-[11px] font-medium', cta.subUrgent ? 'text-status-risk font-semibold' : 'text-ink-muted')}>
-              {cta.sub}
-            </span>
-          )}
-        </div>
+        <Link to={`/client/${client.id}`} className="teale-cta">
+          Détails →
+        </Link>
       </div>
 
       {/* ── Zone 2 : Bandeau financier ──────────────────────────────────────── */}

@@ -24,6 +24,37 @@ export interface ActionItem {
   priority?: 'normal' | 'warn' | 'urgent'
 }
 
+export interface ChurnNoticeLabel {
+  text: string
+  tone: 'risk' | 'notice' | 'muted'
+}
+
+/**
+ * Retourne un libellé prêt à afficher pour le délai jusqu'à la churn notice.
+ * - jours <= 30 : tone 'risk' (rouge)
+ * - jours <= 90 : tone 'notice' (ambre)
+ * - sinon       : tone 'muted'
+ * - jours <= 0  : "Churn notice dépassée (J+X)" en rouge
+ */
+export function getChurnNoticeLabel(client: Client): ChurnNoticeLabel {
+  const jours = joursAvantChurn(client)
+  if (jours < 0) {
+    return { text: `Churn notice dépassée · J+${Math.abs(jours)}`, tone: 'risk' }
+  }
+  if (jours === 0) {
+    return { text: "Churn notice aujourd'hui", tone: 'risk' }
+  }
+  if (jours <= 30) {
+    return { text: `Churn notice dans ${jours} jour${jours > 1 ? 's' : ''}`, tone: 'risk' }
+  }
+  if (jours <= 90) {
+    return { text: `Churn notice dans ${jours} jours`, tone: 'notice' }
+  }
+  // > 90 jours : on affiche en mois pour rester lisible
+  const months = Math.round(jours / 30)
+  return { text: `Churn notice dans ${months} mois`, tone: 'muted' }
+}
+
 // ─── Mood / status ───────────────────────────────────────────────────────────
 
 export function getMood(client: Client): Mood {
