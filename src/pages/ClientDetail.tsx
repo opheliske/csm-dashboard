@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { ArrowLeft, Building2, Users, Calendar, ExternalLink, Plus, Trash2, BarChart3, Eye, CalendarRange } from 'lucide-react'
+import { ArrowLeft, Building2, Users, Calendar, ExternalLink, Plus, Trash2, BarChart3, Eye, CalendarRange, Pencil } from 'lucide-react'
 import { useClients } from '../hooks/useClients'
 import { useAppToast } from '../components/layout/Layout'
 import { Card, CardContent } from '../components/ui/card'
@@ -9,25 +9,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ChurnCountdown } from '../components/ui/churn-countdown'
 import { RequestsTab } from '../components/client/tabs/RequestsTab'
 import { ClientPlanning } from '../features/planning/ClientPlanning'
-import { JoyDrop, mapHealthToMood } from '../components/JoyDrop'
 import { PhasePill } from '../components/ui/PhasePill'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
 import { Input } from '../components/ui/input'
 import { Textarea } from '../components/ui/textarea'
+import { ClientLogo } from '../components/client-display/ClientLogo'
+import { FinancialBanner } from '../components/client-display/FinancialBanner'
+import { ProductsBanner } from '../components/client-display/ProductsBanner'
+import { ContactsRow } from '../components/client-display/ContactsRow'
+import { EditClientDataDialog } from '../components/client-display/EditClientDataDialog'
 import { formatDate } from '../lib/utils'
-import type { Phase, NiveauSante, QBRDocument } from '../types'
+import type { Phase, Client, QBRDocument } from '../types'
 
-const TEALE_BACKOFFICE_URL = 'https://app.teale.fr/backoffice'
+const TEALE_BACKOFFICE_URL = 'https://backoffice.prod.teale.int/companies'
 
 const PHASES: Phase[] = ['Kickoff', 'Onboarding', 'Run', 'Renew']
-
-const MOOD_SELECTOR: { mood: import('../components/JoyDrop').JoyMood; niveau: NiveauSante; label: string }[] = [
-  { mood: 'excellent',  niveau: 'Excellent',   label: 'Excellent' },
-  { mood: 'bon',        niveau: 'Bon',          label: 'Bon' },
-  { mood: 'neutre',     niveau: 'Bon',          label: 'Neutre' },
-  { mood: 'surveiller', niveau: 'À surveiller', label: 'À surveiller' },
-  { mood: 'risque',     niveau: 'À risque',     label: 'À risque' },
-]
 
 // ─── Modal ajout QBR ────────────────────────────────────────────────────────────
 
@@ -160,32 +156,23 @@ export default function ClientDetail() {
   const { addToast } = useAppToast()
   const {
     getClient, updateClient,
-    addSante,
     updateAtelierRequest, deleteAtelierRequest,
   } = useClients()
+
+  const [editOpen, setEditOpen] = useState(false)
 
   const client = getClient(id ?? '')
 
   if (!client) {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-center">
-        <JoyDrop mood="surveiller" size={80} animate />
         <p className="font-display font-bold text-xl text-ink-900 mt-4">Client introuvable</p>
-        <button className="btn-primary mt-6" onClick={() => navigate('/')}>
+        <button className="teale-btn mt-6" onClick={() => navigate('/')}>
           <ArrowLeft className="h-4 w-4" />
           Retour au dashboard
         </button>
       </div>
     )
-  }
-
-  function handleMoodSelect(niveau: NiveauSante) {
-    addSante(client!.id, {
-      date: new Date().toISOString().split('T')[0],
-      niveau,
-      commentaire: 'Mise à jour via sélecteur d\'humeur',
-    })
-    addToast(`Santé mise à jour : ${niveau}`)
   }
 
   function handleAddQBR(doc: Omit<QBRDocument, 'id'>) {
@@ -199,7 +186,11 @@ export default function ClientDetail() {
     addToast('QBR supprimée', 'info')
   }
 
-  const mood = mapHealthToMood(client.santeActuelle)
+  function handleSaveClientData(patch: Partial<Client>) {
+    updateClient(client!.id, patch)
+    addToast('Informations mises à jour')
+    setEditOpen(false)
+  }
 
   return (
     <div className="animate-fade-in space-y-6 pb-10">
@@ -243,19 +234,17 @@ export default function ClientDetail() {
         </div>
       </div>
 
-      {/* Header client */}
-      <div className="bg-white border border-teale-border rounded-teale p-6">
-        <div className="flex items-start gap-6 flex-wrap">
-          <div
-            className="w-[120px] h-[120px] rounded-[22px] grid place-items-center text-5xl shrink-0"
-            style={{ background: 'var(--teale-gradient-soft)' }}
-          >
-            <JoyDrop mood={mood} size={96} animate />
-          </div>
+      {/* ── Carte client unifiée (mêmes infos que sur le dashboard) ─────── */}
+      <article className="bg-white border border-teale-border rounded-teale overflow-hidden">
+        {/* Header */}
+        <div className="grid grid-cols-[auto_1fr_auto] gap-5 items-center px-6 py-5 border-b border-teale-border">
+          <ClientLogo client={client} size={72} />
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 flex-wrap mb-2">
-              <h1 className="font-display font-semibold text-[28px] tracking-[-0.01em] text-[#1A2433]">{client.nom}</h1>
+          <div className="min-w-0">
+            <div className="flex items-center gap-3 flex-wrap mb-1.5">
+              <h1 className="font-display font-semibold text-[26px] tracking-[-0.01em] text-[#1A2433] leading-tight">
+                {client.nom}
+              </h1>
               <PhasePill phase={client.phaseActuelle} />
             </div>
             <div className="flex items-center gap-4 text-sm text-ink-soft font-medium flex-wrap">
@@ -263,28 +252,20 @@ export default function ClientDetail() {
               <span className="flex items-center gap-1.5"><Users className="h-4 w-4" />{client.nbCollaborateurs.toLocaleString('fr-FR')} collaborateurs</span>
               <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{formatDate(client.dateDebutContrat)} → {formatDate(client.dateFinContrat)}</span>
             </div>
-
-            {/* Sélecteur humeur */}
-            <div className="mt-4">
-              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-[0.08em] mb-2">Comment va ton client aujourd'hui ?</p>
-              <div className="flex items-center gap-2 flex-wrap">
-                {MOOD_SELECTOR.map(({ mood: m, niveau, label }) => (
-                  <button key={m} onClick={() => handleMoodSelect(niveau)}
-                    className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all hover:scale-105 border
-                      ${client.santeActuelle === niveau ? 'bg-cream border-[#1A2433]' : 'border-transparent hover:bg-cream'}`}>
-                    <JoyDrop mood={m} size={36} animate={false} />
-                    <span className="text-[10px] font-semibold text-ink-soft">{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
-          {/* Actions droite */}
-          <div className="flex flex-col items-end gap-3 shrink-0">
+          <div className="flex flex-col items-end gap-2.5 shrink-0">
             <ChurnCountdown client={client} />
             <div className="flex items-center gap-2">
-              <span className="text-xs text-ink-muted font-medium">Phase :</span>
+              <button
+                type="button"
+                className="teale-btn"
+                onClick={() => setEditOpen(true)}
+                aria-label="Modifier les informations"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Modifier
+              </button>
               <Select value={client.phaseActuelle} onValueChange={(v) => { updateClient(client.id, { phaseActuelle: v as Phase }); addToast(`Phase : ${v}`) }}>
                 <SelectTrigger className="h-8 w-36 text-xs rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{PHASES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
@@ -292,7 +273,24 @@ export default function ClientDetail() {
             </div>
           </div>
         </div>
-      </div>
+
+        {/* Bandeau financier */}
+        <FinancialBanner client={client} variant="full" />
+
+        {/* Bandeau Produits */}
+        <ProductsBanner client={client} />
+
+        {/* Contacts */}
+        <ContactsRow contacts={(client.contacts ?? []).slice(0, 3)} />
+      </article>
+
+      {/* Modale d'édition */}
+      <EditClientDataDialog
+        open={editOpen}
+        client={client}
+        onClose={() => setEditOpen(false)}
+        onSave={handleSaveClientData}
+      />
 
       {/* Onglets */}
       <Tabs defaultValue="planning">
