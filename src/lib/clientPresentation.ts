@@ -47,20 +47,21 @@ export function getStatusPills(client: Client): StatusPillData[] {
   const pills: StatusPillData[] = []
   const jours = joursAvantChurn(client)
 
+  // Pill principale uniquement quand pertinent (Phase 2 : suppression de "Notice J+X"
+  // redondante avec la date de renouvellement déjà affichée dans les métadonnées).
   if (client.santeActuelle === 'À risque') {
     pills.push({ label: 'Action urgente', tone: 'risk' })
   } else if (client.santeActuelle === 'À surveiller') {
     pills.push({ label: 'À surveiller', tone: 'notice' })
+  } else if (client.santeActuelle === 'Excellent') {
+    pills.push({ label: 'Très actif', tone: 'info' })
   } else {
     pills.push({ label: 'En cours', tone: 'run' })
   }
 
-  if (jours <= 0) {
-    pills.push({ label: `Notice J+${Math.abs(jours)}`, tone: 'notice' })
-  } else if (jours <= 30) {
+  // Pill renouvellement uniquement si <= 30 jours (signal court terme)
+  if (jours > 0 && jours <= 30) {
     pills.push({ label: `Renouvellement J-${jours}`, tone: 'info' })
-  } else if (client.santeActuelle === 'Excellent') {
-    pills.push({ label: 'Très actif', tone: 'info' })
   }
 
   return pills

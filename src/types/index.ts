@@ -134,12 +134,41 @@ export interface ModulesTeale {
   pulse: boolean            // Pulse
 }
 
+// ─── Contacts (référent, sponsor, bien-être) ───────────────────────────────────
+
+export type ContactRole = 'DRH' | 'CEO' | 'Référent bien-être' | 'Autre'
+
+export interface Contact {
+  id: string
+  name: string
+  role: ContactRole
+  email: string
+  phone?: string
+  isPrimary: boolean        // référent principal (badge "Référente")
+  isSponsor: boolean        // sponsor exécutif
+}
+
+// ─── Synchro & santé compte ────────────────────────────────────────────────────
+
+export type SyncMode = 'sirh' | 'manual'
+
+export interface ClientLicenses {
+  used: number
+  total: number
+}
+
+export interface ClientTokens {
+  consumed: number
+  allocated: number
+  unit: 'LT' | 'tokens'
+}
+
 // ─── Entité Client ──────────────────────────────────────────────────────────────
 
 export interface Client {
   id: string
   nom: string
-  logo?: string
+  logo?: string                       // URL ou data URL (upload via FileReader)
   secteur: string
   nbCollaborateurs: number
   dateDebutContrat: string
@@ -159,6 +188,19 @@ export interface Client {
   backofficeUrl?: string
   formule?: FormuleTeale      // formule contractuelle (Holistique / Tokens / Digital)
   modules?: ModulesTeale      // modules activés / déployés
+
+  // 🆕 Phase 2 — financier & contacts
+  arr?: number                        // ARR en € (annual recurring revenue)
+  licenses?: ClientLicenses           // licences utilisées / total
+  tokens?: ClientTokens               // LT consommés / alloués
+  ltPerUser?: number                  // LT par personne / an (info Holistique)
+  activationRate?: number             // taux d'activation 0-100
+  healthScore?: number                // 0-100 (calculé ou manuel)
+  csmRiskNote?: string                // note manuelle du CSM signalant un risque
+  syncMode?: SyncMode                 // SIRH ou manuel
+  lastListingUpdate?: string          // ISO date dernière mise à jour listing
+  walletReminderSent?: boolean        // rappel de recharge wallet déjà envoyé
+  contacts?: Contact[]                // référents / sponsors / bien-être
 }
 
 // ─── Catalogue kits ─────────────────────────────────────────────────────────────
