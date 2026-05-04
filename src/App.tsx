@@ -9,6 +9,7 @@ import CatalogueKits from './pages/CatalogueKits'
 import Preview from './pages/Preview'
 import Demandes from './pages/Demandes'
 import Settings from './pages/Settings'
+import Tasks from './pages/Tasks'
 import ClientPlanningPage from './features/planning/ClientPlanningPage'
 import PortalHome from './pages/portal/PortalHome'
 import PortalPlan from './pages/portal/PortalPlan'
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/clients/:clientId/planning" element={<ClientPlanningPage />} />
           <Route path="/catalogue/ateliers"     element={<CatalogueAteliers />} />
           <Route path="/catalogue/kits"         element={<CatalogueKits />} />
+          <Route path="/taches"                 element={<Tasks />} />
           <Route path="/demandes"               element={<Demandes />} />
           <Route path="/parametres"             element={<Settings />} />
         </Route>

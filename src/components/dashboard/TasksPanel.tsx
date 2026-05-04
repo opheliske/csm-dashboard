@@ -164,7 +164,7 @@ export function TasksPanel() {
 
         {/* Footer */}
         <div className="px-[18px] py-3 border-t border-teale-border bg-cream text-center">
-          <Link to="/clients" className="text-[12.5px] text-ink-soft font-medium hover:text-[#1A2433]">
+          <Link to="/taches" className="text-[12.5px] text-ink-soft font-medium hover:text-[#1A2433]">
             Voir toutes les tâches →
           </Link>
         </div>

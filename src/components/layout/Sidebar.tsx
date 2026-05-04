@@ -1,13 +1,14 @@
 import { NavLink, Link } from 'react-router-dom'
-import { LayoutDashboard, Users, BookOpen, Package, Inbox, Settings } from 'lucide-react'
+import { LayoutDashboard, Users, BookOpen, Package, Inbox, Settings, CheckSquare } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useClients } from '../../hooks/useClients'
 import { useCsmProfile } from '../../hooks/useCsmProfile'
 
 const NAV_ITEMS = [
-  { to: '/',                    label: 'Dashboard',        icon: LayoutDashboard, end: true },
-  { to: '/clients',             label: 'Clients',          icon: Users },
-  { to: '/demandes',            label: 'Demandes',         icon: Inbox },
+  { to: '/',                    label: 'Dashboard',               icon: LayoutDashboard, end: true },
+  { to: '/clients',             label: 'Clients',                 icon: Users },
+  { to: '/taches',              label: 'Tâches',                  icon: CheckSquare },
+  { to: '/demandes',            label: 'Demandes',                icon: Inbox },
   { to: '/catalogue/ateliers',  label: 'Catalogue ateliers',      icon: BookOpen },
   { to: '/catalogue/kits',      label: 'Catalogue communication', icon: Package },
 ]
