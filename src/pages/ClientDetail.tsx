@@ -7,13 +7,6 @@ import { Card, CardContent } from '../components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { ChurnCountdown } from '../components/ui/churn-countdown'
-import { NotesTab } from '../components/client/tabs/NotesTab'
-import { RdvTab } from '../components/client/tabs/RdvTab'
-import { SanteTab } from '../components/client/tabs/SanteTab'
-import { KitsTab } from '../components/client/tabs/KitsTab'
-import { AteliersTab } from '../components/client/tabs/AteliersTab'
-import { UpsellTab } from '../components/client/tabs/UpsellTab'
-import { ActionPlanTab } from '../components/client/tabs/ActionPlanTab'
 import { RequestsTab } from '../components/client/tabs/RequestsTab'
 import { ClientPlanning } from '../features/planning/ClientPlanning'
 import { JoyDrop, mapHealthToMood } from '../components/JoyDrop'
@@ -167,12 +160,7 @@ export default function ClientDetail() {
   const { addToast } = useAppToast()
   const {
     getClient, updateClient,
-    addNote, deleteNote, updateNote,
-    addRdv, addKit, deleteKit,
-    addAtelier,
     addSante,
-    addUpsell, updateUpsell, deleteUpsell,
-    addActionPlanItem, updateActionPlanItem, deleteActionPlanItem,
     updateAtelierRequest, deleteAtelierRequest,
   } = useClients()
 
@@ -307,20 +295,15 @@ export default function ClientDetail() {
       </div>
 
       {/* Onglets */}
-      <Tabs defaultValue={client.phaseActuelle.toLowerCase()}>
+      <Tabs defaultValue="planning">
         <TabsList className="mb-2 bg-white border border-teale-border rounded-full p-1 flex-wrap h-auto gap-1">
-          <TabsTrigger value="kickoff"    className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">🚀 Kickoff</TabsTrigger>
-          <TabsTrigger value="onboarding" className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">🌱 Onboarding</TabsTrigger>
-          <TabsTrigger value="run"        className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">⚡ Run</TabsTrigger>
-          <TabsTrigger value="renew"      className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">♻️ Renew</TabsTrigger>
-          <TabsTrigger value="qbr"        className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">📊 QBR</TabsTrigger>
-          <Link
-            to={`/clients/${client.id}/planning`}
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft hover:text-[#1A2433] transition-colors"
-          >
-            📅 Planning →
-          </Link>
-          <TabsTrigger value="demandes"   className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">
+          <TabsTrigger value="planning" className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">
+            📅 Planning
+          </TabsTrigger>
+          <TabsTrigger value="qbr" className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">
+            📊 QBR
+          </TabsTrigger>
+          <TabsTrigger value="demandes" className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">
             ✉️ Demandes
             {(client.atelierRequests ?? []).filter((r) => r.statut === 'demandé').length > 0 && (
               <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-status-risk text-white text-[10px] font-bold px-1">
@@ -330,123 +313,23 @@ export default function ClientDetail() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Onglets par phase */}
-        {(['Kickoff', 'Onboarding', 'Run', 'Renew'] as Phase[]).map((phase) => (
-          <TabsContent key={phase} value={phase.toLowerCase()}>
-            {/* Planning thématique trimestriel — uniquement en phase Run */}
-            {phase === 'Run' && (
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm mb-6">
-                <CardContent className="p-5">
-                  <div className="mb-4">
-                    <h3 className="font-display font-bold text-base flex items-center gap-2">
-                      <CalendarRange className="h-4 w-4 text-[#1A2433]" />
-                      Planning thématique trimestriel
-                    </h3>
-                    <p className="text-[12.5px] text-ink-muted mt-0.5">
-                      Roadmap annuelle des thématiques, communications et ateliers programmés pour ce client.
-                    </p>
-                  </div>
-                  <ClientPlanning clientId={client.id} variant="embedded" />
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#1A2433]" />Plan d'action
-                  </h3>
-                  <ActionPlanTab
-                    items={(client.actionPlan ?? []).filter((a) => a.phase === phase)}
-                    phase={phase}
-                    onAdd={(item) => { addActionPlanItem(client.id, { ...item, phase }); addToast('Action ajoutée') }}
-                    onUpdate={(id, data) => { updateActionPlanItem(client.id, id, data); addToast('Action mise à jour') }}
-                    onDelete={(id) => { deleteActionPlanItem(client.id, id); addToast('Action supprimée', 'info') }}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />RDV
-                  </h3>
-                  <RdvTab
-                    client={{ ...client, rdv: client.rdv.filter((r) => r.phase === phase) }}
-                    onAddRdv={(rdv) => { addRdv(client.id, { ...rdv, phase }); addToast('RDV enregistré') }}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />Notes
-                  </h3>
-                  <NotesTab
-                    client={{ ...client, notes: client.notes.filter((n) => n.phase === phase) }}
-                    onAddNote={(note) => { addNote(client.id, { ...note, phase }); addToast('Note ajoutée') }}
-                    onDeleteNote={(noteId) => { deleteNote(client.id, noteId); addToast('Note supprimée', 'info') }}
-                    onUpdateNote={(noteId, patch) => { updateNote(client.id, noteId, patch); addToast('Note mise à jour') }}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-violet-400" />Kits de communication
-                  </h3>
-                  <KitsTab
-                    client={{ ...client, kitsPartages: client.kitsPartages.filter((k) => k.phase === phase) }}
-                    onAddKit={(kit) => { addKit(client.id, { ...kit, phase }); addToast('Kit ajouté') }}
-                    onDeleteKit={(kitId) => { deleteKit(client.id, kitId); addToast('Kit retiré', 'info') }}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />Ateliers collaborateurs
-                  </h3>
-                  <AteliersTab client={client} />
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-red-400" />État de santé
-                  </h3>
-                  <SanteTab
-                    client={client}
-                    onAddSante={(sante) => { addSante(client.id, sante); addToast('État de santé enregistré') }}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-teale border-teale-border bg-white shadow-sm xl:col-span-2">
-                <CardContent className="p-5">
-                  <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />Opportunités d'upsell
-                  </h3>
-                  <UpsellTab
-                    client={client}
-                    onAddUpsell={(u) => { addUpsell(client.id, u); addToast('Opportunité créée') }}
-                    onUpdateUpsell={(uid, data) => {
-                      updateUpsell(client.id, uid, data)
-                      addToast('Opportunité mise à jour')
-                    }}
-                    onDeleteUpsell={(uid) => { deleteUpsell(client.id, uid); addToast('Opportunité supprimée', 'info') }}
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-        ))}
+        {/* Onglet Planning */}
+        <TabsContent value="planning">
+          <Card className="rounded-teale border-teale-border bg-white shadow-sm">
+            <CardContent className="p-5">
+              <div className="mb-4">
+                <h3 className="font-display font-bold text-base flex items-center gap-2">
+                  <CalendarRange className="h-4 w-4 text-[#1A2433]" />
+                  Planning thématique trimestriel
+                </h3>
+                <p className="text-[12.5px] text-ink-muted mt-0.5">
+                  Roadmap annuelle : thématiques, communications, ateliers et mesures programmés pour ce client.
+                </p>
+              </div>
+              <ClientPlanning clientId={client.id} variant="embedded" />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         {/* Onglet QBR */}
         <TabsContent value="qbr">
