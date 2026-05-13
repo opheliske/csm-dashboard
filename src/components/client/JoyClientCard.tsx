@@ -113,7 +113,7 @@ export function JoyClientCard({ client }: JoyClientCardProps) {
     client.kitsPartages.forEach((kp) => {
       const d = parseISO(kp.datePartage)
       const kit = getKit(kp.kitId)
-      all.push({ id: kp.id, date: d, type: 'kit', title: kit?.titre ?? 'Kit partagé', status: isAfter(d, today) ? 'future' : 'past' })
+      all.push({ id: kp.id, date: d, type: 'kit', title: kit?.title ?? 'Kit partagé', status: isAfter(d, today) ? 'future' : 'past' })
     })
     client.ateliers.forEach((a) => {
       const d = parseISO(a.dateProgrammee)

@@ -203,6 +203,8 @@ export interface Client {
   lastListingUpdate?: string          // ISO date dernière mise à jour listing
   walletReminderSent?: boolean        // rappel de recharge wallet déjà envoyé
   contacts?: Contact[]                // référents / sponsors / bien-être
+  archivedAt?: string                 // ISO timestamp ; si présent → client archivé
+  atelierQuotaPerYear?: number        // quota d'ateliers contractuels par an (défaut 4)
 }
 
 // ─── Catalogue kits ─────────────────────────────────────────────────────────────
@@ -342,6 +344,14 @@ export interface Atelier {
   countsAgainstQuota?: boolean        // annulation tardive comptée
   lastReminderAt?: string             // ISO — dernier rappel auto envoyé
   careTeamNotifiedAt?: string         // ISO — quand l'équipe Care a été notifiée
+  // Communication & ressources (sélectionnées par le CSM, visibles côté client)
+  communicationKitId?: string         // référence vers CatalogueKit.id
+  pdfUrl?: string                     // PDF de l'atelier (URL ou data URL)
+  // Feedback post-atelier (rempli par le client)
+  actualParticipants?: number
+  feedback?: string
+  rating?: number                     // 0-5 (notation client après l'atelier)
+  feedbackSubmittedAt?: string        // ISO timestamp soumission feedback
 }
 
 // ─── Tâches CSM (SCRUD) ─────────────────────────────────────────────────────────
@@ -363,6 +373,26 @@ export interface Task {
   order: number                     // pour drag-and-drop
   createdAt: string                 // ISO
   updatedAt?: string                // ISO
+}
+
+// ─── Activity feed (sidebar Dashboard) ─────────────────────────────────────────
+
+export type ActivityEventType =
+  | 'listing-uploaded'
+  | 'workshop-requested'
+  | 'kit-sent'
+  | 'note-added'
+  | 'qbr-completed'
+  | 'meeting-held'
+
+export interface ActivityEvent {
+  id: string
+  type: ActivityEventType
+  /** Texte HTML inline simple (ex: "<strong>Marie Dupont</strong> a uploadé un nouveau listing") */
+  description: string
+  actorName?: string
+  clientName?: string
+  createdAt: string                  // ISO timestamp
 }
 
 // ─── Helpers UI ─────────────────────────────────────────────────────────────────

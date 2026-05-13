@@ -92,8 +92,8 @@ export function ActionFormDialog({
     setForm((f) => ({
       ...f,
       kitId,
-      name: kit.titre,
-      description: f.description || kit.description,
+      name: kit.title,
+      description: f.description || kit.shortDescription,
     }))
   }
 
@@ -183,7 +183,7 @@ export function ActionFormDialog({
                   <SelectItem value={CUSTOM_VALUE}>✏️ Action personnalisée</SelectItem>
                   {kits.map((k) => (
                     <SelectItem key={k.id} value={k.id}>
-                      {k.titre}
+                      {k.title}
                     </SelectItem>
                   ))}
                 </SelectContent>

@@ -1,6 +1,6 @@
 import { cn } from '../../lib/utils'
 
-export type ClientTabId = 'all' | 'priority' | 'upsell' | 'renewing'
+export type ClientTabId = 'all' | 'priority' | 'upsell' | 'renewing' | 'archived'
 
 export interface ClientTab {
   id: ClientTabId

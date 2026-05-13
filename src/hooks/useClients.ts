@@ -46,6 +46,28 @@ export function useClients() {
     [setClients]
   )
 
+  /** Soft-delete : marque le client comme archivé (réversible). */
+  const archiveClient = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString()
+      setClients((prev) => prev.map((c) => (c.id === id ? { ...c, archivedAt: now } : c)))
+    },
+    [setClients]
+  )
+
+  /** Restaure un client archivé. */
+  const unarchiveClient = useCallback(
+    (id: string) => {
+      setClients((prev) => prev.map((c) => {
+        if (c.id !== id) return c
+        const { archivedAt, ...rest } = c
+        void archivedAt
+        return rest as Client
+      }))
+    },
+    [setClients]
+  )
+
   // ─── Sous-entités ──────────────────────────────────────────────────────────────
 
   const addNote = useCallback(
@@ -351,6 +373,8 @@ export function useClients() {
     addClient,
     updateClient,
     deleteClient,
+    archiveClient,
+    unarchiveClient,
     addNote,
     deleteNote,
     updateNote,

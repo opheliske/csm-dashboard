@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { format, parseISO, formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import { Plus, CheckCircle2, Bell, Trash2 } from 'lucide-react'
+import { Plus, CheckCircle2, Bell, Trash2, CalendarX } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { Atelier, Client, AtelierAuthorType } from '../../types'
 import { WorkflowSteps } from './WorkflowSteps'
@@ -10,10 +10,13 @@ import { AtelierThread } from './AtelierThread'
 import { LivestormPanel } from './LivestormPanel'
 import { AddDateProposalDialog } from './AddDateProposalDialog'
 import { CancelAtelierModal } from './CancelAtelierModal'
+import { RequestNewDatesDialog } from './RequestNewDatesDialog'
+import { AtelierCommunicationPanel } from './AtelierCommunicationPanel'
+import { AtelierFeedbackPanel } from './AtelierFeedbackPanel'
 import { useAteliers, type NewProposalInput, type AddCommentInput } from '../../hooks/useAteliers'
 
 // =============================================================================
-// AtelierCard — vue principale d'un atelier (CSM ou client)
+// AtelierCard — vue principale d'un atelier (CSM ou client).
 // =============================================================================
 
 interface AtelierCardProps {
@@ -36,9 +39,13 @@ const STATUS_PILL: Record<string, { label: string; tone: 'run' | 'notice' | 'inf
 const TOPIC_EMOJI = '🧘'
 
 export function AtelierCard({ atelier, client, viewMode, currentAuthor }: AtelierCardProps) {
-  const { addProposal, validateProposal, rejectProposal, cancelAtelier, addComment } = useAteliers()
+  const {
+    addProposal, validateProposal, rejectProposal, cancelAtelier, addComment,
+    requestNewDates, markAsDone,
+  } = useAteliers()
   const [proposalDialog, setProposalDialog] = useState(false)
   const [cancelDialog, setCancelDialog] = useState(false)
+  const [requestDatesDialog, setRequestDatesDialog] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const pill = STATUS_PILL[atelier.status]
@@ -66,6 +73,11 @@ export function AtelierCard({ atelier, client, viewMode, currentAuthor }: Atelie
   function handleCancel(reason: string) {
     cancelAtelier(atelier.id, reason || undefined)
     setCancelDialog(false)
+  }
+
+  function handleRequestNewDates(message: string) {
+    requestNewDates(atelier.id, message, currentAuthor)
+    setRequestDatesDialog(false)
   }
 
   function handleSendComment(message: string) {
@@ -177,6 +189,16 @@ export function AtelierCard({ atelier, client, viewMode, currentAuthor }: Atelie
             onValidate={handleValidate}
             onReject={handleReject}
           />
+          {isCsm && atelier.proposals.some((p) => p.status === 'pending') && (
+            <button
+              type="button"
+              onClick={() => setRequestDatesDialog(true)}
+              className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-[#1A2433]"
+            >
+              <CalendarX className="h-3.5 w-3.5" />
+              Aucune ne convient — demander d'autres dates
+            </button>
+          )}
           {!isCsm && atelier.proposals.length < 4 && (
             <button
               type="button"
@@ -194,6 +216,16 @@ export function AtelierCard({ atelier, client, viewMode, currentAuthor }: Atelie
 
       {/* LiveStorm panel si confirmé */}
       {atelier.status === 'date-confirmed' && <LivestormPanel atelier={atelier} />}
+
+      {/* Communication (kit + PDF) — visible dès la date confirmée */}
+      {(atelier.status === 'date-confirmed' || atelier.status === 'happening' || atelier.status === 'done') && (
+        <AtelierCommunicationPanel atelier={atelier} viewMode={viewMode} />
+      )}
+
+      {/* Feedback post-atelier */}
+      {atelier.status === 'done' && (
+        <AtelierFeedbackPanel atelier={atelier} viewMode={viewMode} />
+      )}
 
       {/* Fil de discussion */}
       <AtelierThread
@@ -233,6 +265,16 @@ export function AtelierCard({ atelier, client, viewMode, currentAuthor }: Atelie
               En attente que le client propose ou ajuste les dates.
             </span>
           )}
+          {atelier.status === 'date-confirmed' && isCsm && (
+            <button
+              type="button"
+              onClick={() => markAsDone(atelier.id)}
+              className="teale-btn teale-btn-primary"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Marquer comme terminé
+            </button>
+          )}
         </div>
       )}
 
@@ -247,6 +289,11 @@ export function AtelierCard({ atelier, client, viewMode, currentAuthor }: Atelie
         atelier={atelier}
         onClose={() => setCancelDialog(false)}
         onConfirm={handleCancel}
+      />
+      <RequestNewDatesDialog
+        open={requestDatesDialog}
+        onClose={() => setRequestDatesDialog(false)}
+        onConfirm={handleRequestNewDates}
       />
     </article>
   )

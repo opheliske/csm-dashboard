@@ -9,7 +9,8 @@ import { Topbar } from '../components/dashboard/Topbar'
 import { KpiGrid } from '../components/dashboard/KpiGrid'
 import { ClientTabs, type ClientTabId } from '../components/dashboard/ClientTabs'
 import { ClientCard } from '../components/dashboard/ClientCard'
-import { TasksPanel } from '../components/dashboard/TasksPanel'
+import { RightSidebar } from '../components/dashboard/RightSidebar'
+import { UpcomingRenewals } from '../features/dashboard/components/UpcomingRenewals'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
 import { Input } from '../components/ui/input'
 import { Textarea } from '../components/ui/textarea'
@@ -142,49 +143,34 @@ export default function Dashboard() {
 
   const today = format(new Date(), "EEEE d MMMM yyyy", { locale: fr })
 
-  // ── KPI ────────────────────────────────────────────────────────────────────
-  const kpiChurnSoon = clients.filter((c) => joursAvantChurn(c) <= 30).length
-  const kpiUpsell = clients.reduce(
-    (acc, c) => acc + c.opportunitesUpsell.filter((u) => u.statut === 'en_cours').length,
-    0
-  )
-  const upsellAmountK = useMemo(
-    () =>
-      Math.round(
-        clients.reduce(
-          (acc, c) =>
-            acc +
-            c.opportunitesUpsell
-              .filter((u) => u.statut === 'en_cours')
-              .reduce((s, u) => s + u.montantEstime, 0),
-          0
-        ) / 1000
-      ),
-    [clients]
-  )
+  // ── Active vs archivés ────────────────────────────────────────────────────
+  const activeClients = useMemo(() => clients.filter((c) => !c.archivedAt), [clients])
+
+  // ── KPI (basés sur les clients actifs) ────────────────────────────────────
+  const kpiChurnSoon = activeClients.filter((c) => joursAvantChurn(c) <= 30).length
 
   // ── Tri & filtre clients ───────────────────────────────────────────────────
   const sortedClients = useMemo(
     () =>
-      [...clients].sort((a, b) => {
+      [...activeClients].sort((a, b) => {
         const order: Record<string, number> = { 'À risque': 0, 'À surveiller': 1, Bon: 2, Excellent: 3 }
         const diff = (order[a.santeActuelle] ?? 4) - (order[b.santeActuelle] ?? 4)
         return diff !== 0 ? diff : joursAvantChurn(a) - joursAvantChurn(b)
       }),
-    [clients]
+    [activeClients]
   )
 
   const counts = useMemo(() => {
-    const all = clients.length
-    const priority = clients.filter(
+    const all = activeClients.length
+    const priority = activeClients.filter(
       (c) => c.santeActuelle === 'À risque' || c.santeActuelle === 'À surveiller'
     ).length
-    const upsell = clients.filter((c) =>
+    const upsell = activeClients.filter((c) =>
       c.opportunitesUpsell.some((u) => u.statut === 'en_cours')
     ).length
-    const renewing = clients.filter((c) => joursAvantChurn(c) <= 90).length
+    const renewing = activeClients.filter((c) => joursAvantChurn(c) <= 90).length
     return { all, priority, upsell, renewing }
-  }, [clients])
+  }, [activeClients])
 
   const filteredClients = useMemo(() => {
     switch (tab) {
@@ -214,38 +200,39 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="animate-fade-in pb-10 max-w-[1480px]">
-      {/* ── Topbar ─────────────────────────────────────────────────────────── */}
-      <Topbar
-        dateLabel={today}
-        actions={
-          <>
-            <button type="button" className="teale-btn" onClick={() => setQbrOpen(true)}>
-              Créer une QBR
-            </button>
-            <button type="button" className="teale-btn teale-btn-primary" onClick={() => setAddOpen(true)}>
-              + Ajouter un client
-            </button>
-          </>
-        }
-      />
+    <div className="animate-fade-in grid grid-cols-1 [@media(min-width:1300px)]:grid-cols-[minmax(0,1fr)_320px]">
+      {/* ── Colonne contenu principal ─────────────────────────────────────── */}
+      <div className="pb-10 max-w-[1480px] [@media(min-width:1300px)]:pr-6">
+        {/* Topbar */}
+        <Topbar
+          dateLabel={today}
+          actions={
+            <>
+              <button type="button" className="teale-btn" onClick={() => setQbrOpen(true)}>
+                Créer une QBR
+              </button>
+              <button type="button" className="teale-btn teale-btn-primary" onClick={() => setAddOpen(true)}>
+                + Ajouter un client
+              </button>
+            </>
+          }
+        />
 
-      {/* ── KPI ────────────────────────────────────────────────────────────── */}
-      <KpiGrid
-        total={clients.length}
-        churnSoon={kpiChurnSoon}
-        upsellCount={kpiUpsell}
-        upsellAmountK={upsellAmountK}
-      />
+        {/* KPI */}
+        <KpiGrid
+          total={activeClients.length}
+          churnSoon={kpiChurnSoon}
+        />
 
-      {/* ── Grille principale 60/40 ───────────────────────────────────────── */}
-      <div className="grid grid-cols-1 [@media(min-width:1100px)]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-5 mb-6">
-        {/* ── Colonne gauche : comptes ─────────────────────────────────────── */}
-        <section>
+        {/* Prochains renouvellements (focus à venir uniquement) */}
+        <UpcomingRenewals />
+
+        {/* Comptes (pleine largeur — TasksPanel a migré dans RightSidebar) */}
+        <section className="mb-6">
           <div className="flex items-center justify-between mb-3.5">
             <h2 className="font-display font-semibold text-[20px] tracking-[-0.01em] flex items-center gap-2.5 text-[#1A2433]">
               Mes comptes
-              <span className="text-ink-muted font-normal font-sans text-sm">· {clients.length}</span>
+              <span className="text-ink-muted font-normal font-sans text-sm">· {activeClients.length}</span>
             </h2>
             <a href="/clients" className="text-ink-soft text-[12.5px] font-medium hover:text-[#1A2433]">
               Voir tous les clients →
@@ -272,11 +259,11 @@ export default function Dashboard() {
             filteredClients.map((client) => <ClientCard key={client.id} client={client} />)
           )}
         </section>
+      </div>
 
-        {/* ── Colonne droite : tâches ──────────────────────────────────────── */}
-        <aside className="flex flex-col gap-4">
-          <TasksPanel />
-        </aside>
+      {/* ── Sidebar droite (≥ 1300px) ─────────────────────────────────────── */}
+      <div className="hidden [@media(min-width:1300px)]:block">
+        <RightSidebar />
       </div>
 
       {/* ── Modals ─────────────────────────────────────────────────────────── */}

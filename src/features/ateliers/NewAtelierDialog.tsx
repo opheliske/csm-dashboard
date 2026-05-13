@@ -28,9 +28,14 @@ interface NewAtelierDialogProps {
   /** Pré-rempli avec ce clientId (sinon non géré ici — on suppose connu côté caller) */
   clientId: string
   onSubmit: (input: NewAtelierInput) => void
+  /** Sujet pré-rempli (ex : depuis une carte du catalogue) */
+  initialTopic?: string
+  initialDescription?: string
 }
 
-export function NewAtelierDialog({ open, onClose, clientId, onSubmit }: NewAtelierDialogProps) {
+export function NewAtelierDialog({
+  open, onClose, clientId, onSubmit, initialTopic, initialDescription,
+}: NewAtelierDialogProps) {
   const { ateliers: catalogue } = useCatalogueAteliers()
   const [topic, setTopic] = useState('')
   const [description, setDescription] = useState('')
@@ -45,8 +50,8 @@ export function NewAtelierDialog({ open, onClose, clientId, onSubmit }: NewAteli
 
   useEffect(() => {
     if (open) {
-      setTopic('')
-      setDescription('')
+      setTopic(initialTopic ?? '')
+      setDescription(initialDescription ?? '')
       setFormat('hybride')
       setDuration(90)
       setParticipants('')
@@ -54,7 +59,7 @@ export function NewAtelierDialog({ open, onClose, clientId, onSubmit }: NewAteli
       setCatalogId(CUSTOM_VALUE)
       setError(null)
     }
-  }, [open])
+  }, [open, initialTopic, initialDescription])
 
   function selectCatalog(id: string) {
     setCatalogId(id)

@@ -15,30 +15,34 @@ export default function Clients() {
   const [tab, setTab] = useState<ClientTabId>('all')
   const [addOpen, setAddOpen] = useState(false)
 
-  const sortedClients = useMemo(
+  const activeClients = useMemo(() => clients.filter((c) => !c.archivedAt), [clients])
+  const archivedClients = useMemo(() => clients.filter((c) => c.archivedAt), [clients])
+
+  const sortedActive = useMemo(
     () =>
-      [...clients].sort((a, b) => {
+      [...activeClients].sort((a, b) => {
         const order: Record<string, number> = { 'À risque': 0, 'À surveiller': 1, Bon: 2, Excellent: 3 }
         const diff = (order[a.santeActuelle] ?? 4) - (order[b.santeActuelle] ?? 4)
         return diff !== 0 ? diff : joursAvantChurn(a) - joursAvantChurn(b)
       }),
-    [clients]
+    [activeClients]
   )
 
   const counts = useMemo(() => {
-    const all = clients.length
-    const priority = clients.filter(
+    const all = activeClients.length
+    const priority = activeClients.filter(
       (c) => c.santeActuelle === 'À risque' || c.santeActuelle === 'À surveiller'
     ).length
-    const upsell = clients.filter((c) =>
+    const upsell = activeClients.filter((c) =>
       c.opportunitesUpsell.some((u) => u.statut === 'en_cours')
     ).length
-    const renewing = clients.filter((c) => joursAvantChurn(c) <= 90).length
-    return { all, priority, upsell, renewing }
-  }, [clients])
+    const renewing = activeClients.filter((c) => joursAvantChurn(c) <= 90).length
+    const archived = archivedClients.length
+    return { all, priority, upsell, renewing, archived }
+  }, [activeClients, archivedClients])
 
   const filtered = useMemo(() => {
-    let list = sortedClients
+    let list = tab === 'archived' ? archivedClients : sortedActive
     switch (tab) {
       case 'priority':
         list = list.filter((c) => c.santeActuelle === 'À risque' || c.santeActuelle === 'À surveiller')
@@ -55,7 +59,7 @@ export default function Clients() {
       list = list.filter((c) => c.nom.toLowerCase().includes(q) || c.secteur.toLowerCase().includes(q))
     }
     return list
-  }, [sortedClients, tab, search])
+  }, [sortedActive, archivedClients, tab, search])
 
   return (
     <div className="animate-fade-in max-w-[1480px]">
@@ -66,7 +70,8 @@ export default function Clients() {
             Clients
           </h1>
           <p className="text-[12.5px] text-ink-muted mt-0.5">
-            {clients.length} client{clients.length !== 1 ? 's' : ''} dans votre portefeuille
+            {activeClients.length} client{activeClients.length !== 1 ? 's' : ''} dans votre portefeuille
+            {archivedClients.length > 0 && ` · ${archivedClients.length} archivé${archivedClients.length > 1 ? 's' : ''}`}
           </p>
         </div>
         <button type="button" className="teale-btn teale-btn-primary" onClick={() => setAddOpen(true)}>
@@ -93,6 +98,7 @@ export default function Clients() {
           { id: 'priority', label: 'Prioritaires', count: counts.priority },
           { id: 'upsell', label: 'Avec upsell', count: counts.upsell },
           { id: 'renewing', label: 'À renouveler', count: counts.renewing },
+          { id: 'archived', label: 'Archivés', count: counts.archived },
         ]}
         active={tab}
         onChange={setTab}

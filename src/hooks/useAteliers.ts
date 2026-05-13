@@ -239,6 +239,101 @@ export function useAteliers() {
     [setAteliers]
   )
 
+  /**
+   * CSM rejette toutes les propositions pending et envoie une note au client
+   * pour solliciter de nouvelles dates. Le commentaire ajouté au thread sert
+   * de notification visible côté client.
+   */
+  const requestNewDates = useCallback(
+    (
+      atelierId: string,
+      message: string,
+      csmAuthor: { id: string; name: string }
+    ) => {
+      const now = new Date().toISOString()
+      const noteText = message.trim() || 'Aucune des dates proposées ne convient. Pourriez-vous en proposer d\'autres ?'
+      const newComment: AtelierComment = {
+        id: `cm-${generateId()}`,
+        authorId: csmAuthor.id,
+        authorName: csmAuthor.name,
+        authorType: 'csm',
+        message: noteText,
+        createdAt: now,
+      }
+      setAteliers((prev) =>
+        prev.map((a) =>
+          a.id !== atelierId
+            ? a
+            : {
+                ...a,
+                proposals: a.proposals.map((p) =>
+                  p.status === 'pending' ? { ...p, status: 'rejected' as const } : p
+                ),
+                comments: [...a.comments, newComment],
+              }
+        )
+      )
+    },
+    [setAteliers]
+  )
+
+  /** Associe (ou retire) un kit du catalogue à l'atelier pour la com client. */
+  const setCommunicationKit = useCallback(
+    (atelierId: string, kitId: string | undefined) => {
+      setAteliers((prev) =>
+        prev.map((a) => (a.id === atelierId ? { ...a, communicationKitId: kitId } : a))
+      )
+    },
+    [setAteliers]
+  )
+
+  /** Définit (ou retire) l'URL du PDF de l'atelier. */
+  const setPdf = useCallback(
+    (atelierId: string, pdfUrl: string | undefined) => {
+      setAteliers((prev) =>
+        prev.map((a) => (a.id === atelierId ? { ...a, pdfUrl } : a))
+      )
+    },
+    [setAteliers]
+  )
+
+  /** Le client renseigne le feedback post-atelier (participants + texte + note 0-5). */
+  const submitFeedback = useCallback(
+    (
+      atelierId: string,
+      input: { actualParticipants: number; feedback: string; rating?: number }
+    ) => {
+      setAteliers((prev) =>
+        prev.map((a) =>
+          a.id !== atelierId
+            ? a
+            : {
+                ...a,
+                actualParticipants: input.actualParticipants,
+                feedback: input.feedback,
+                rating: input.rating,
+                feedbackSubmittedAt: new Date().toISOString(),
+              }
+        )
+      )
+    },
+    [setAteliers]
+  )
+
+  /** Marque un atelier confirmé comme terminé (CSM). */
+  const markAsDone = useCallback(
+    (atelierId: string) => {
+      setAteliers((prev) =>
+        prev.map((a) =>
+          a.id !== atelierId || a.status === 'cancelled'
+            ? a
+            : { ...a, status: 'done' as const }
+        )
+      )
+    },
+    [setAteliers]
+  )
+
   return {
     ateliers,
     getById,
@@ -249,5 +344,10 @@ export function useAteliers() {
     rejectProposal,
     cancelAtelier,
     addComment,
+    requestNewDates,
+    setCommunicationKit,
+    setPdf,
+    submitFeedback,
+    markAsDone,
   }
 }

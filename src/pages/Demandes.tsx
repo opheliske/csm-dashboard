@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Inbox, ExternalLink, CheckCircle2, XCircle, Hourglass, Calendar, Users, MessageSquare } from 'lucide-react'
+import { Inbox, ExternalLink, CheckCircle2, XCircle, Hourglass, Calendar, Users, MessageSquare, Sparkles, ArrowRight } from 'lucide-react'
+import { format, parseISO } from 'date-fns'
+import { fr } from 'date-fns/locale'
 import { useClients } from '../hooks/useClients'
 import { useCatalogueAteliers } from '../hooks/useCatalogueAteliers'
+import { useAteliers } from '../hooks/useAteliers'
 import { useAppToast } from '../components/layout/Layout'
 import { Card, CardContent } from '../components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
 import { Textarea } from '../components/ui/textarea'
 import { formatDate, cn } from '../lib/utils'
-import type { AtelierRequest, StatutDemandeAtelier } from '../types'
+import type { AtelierRequest, StatutDemandeAtelier, Atelier } from '../types'
 
 const STATUT_CONFIG: Record<StatutDemandeAtelier, { label: string; bg: string; icon: React.ReactNode }> = {
   demandé:   { label: 'En attente', bg: 'bg-orange-100 text-orange-700', icon: <Hourglass className="h-3.5 w-3.5" /> },
@@ -33,13 +36,27 @@ interface FlatRequest extends AtelierRequest {
 export default function Demandes() {
   const { clients, updateAtelierRequest, deleteAtelierRequest } = useClients()
   const { ateliers } = useCatalogueAteliers()
+  const { ateliers: workflowAteliers } = useAteliers()
   const { addToast } = useAppToast()
 
   const [filter, setFilter] = useState<'all' | 'pending' | StatutDemandeAtelier>('pending')
   const [dialog, setDialog] = useState<{ clientId: string; reqId: string; action: 'approuver' | 'rejeter' | 'planifier' } | null>(null)
   const [msg, setMsg] = useState('')
 
-  // Aplatir toutes les demandes
+  // Demandes "workflow" — Atelier en attente d'action CSM (proposition client)
+  const pendingClientAteliers = useMemo(() => {
+    const clientById: Record<string, string> = {}
+    clients.forEach((c) => { clientById[c.id] = c.nom })
+    return workflowAteliers
+      .filter((a) =>
+        a.status === 'pending-date'
+        && a.proposals.some((p) => p.proposedBy === 'client' && p.status === 'pending')
+      )
+      .map((a) => ({ atelier: a, clientNom: clientById[a.clientId] ?? 'Client inconnu' }))
+      .sort((a, b) => b.atelier.createdAt.localeCompare(a.atelier.createdAt))
+  }, [workflowAteliers, clients])
+
+  // Aplatir toutes les demandes legacy
   const all: FlatRequest[] = clients.flatMap((c) =>
     (c.atelierRequests ?? []).map((r) => ({ ...r, clientId: c.id, clientNom: c.nom }))
   )
@@ -87,9 +104,30 @@ export default function Demandes() {
           Demandes clients
         </h1>
         <p className="text-[12.5px] text-ink-muted mt-0.5">
-          {counts.pending} demande{counts.pending !== 1 ? 's' : ''} en attente · {counts.approved} approuvée{counts.approved !== 1 ? 's' : ''}
+          {pendingClientAteliers.length + counts.pending} demande{pendingClientAteliers.length + counts.pending !== 1 ? 's' : ''} en attente
+          {' · '}{counts.approved} approuvée{counts.approved !== 1 ? 's' : ''}
         </p>
       </div>
+
+      {/* ── Demandes d'ateliers (workflow) ─────────────────────────────────── */}
+      {pendingClientAteliers.length > 0 && (
+        <section className="bg-white border border-status-risk-bg rounded-teale overflow-hidden">
+          <header className="px-5 py-3 bg-status-risk-bg flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] rounded-full bg-status-risk text-white text-[11px] font-bold px-1.5">
+              {pendingClientAteliers.length}
+            </span>
+            <span className="font-display font-semibold text-[14px] text-status-risk flex items-center gap-1.5">
+              <Sparkles className="h-4 w-4" />
+              Nouvelles demandes d'ateliers — action requise
+            </span>
+          </header>
+          <ul className="divide-y divide-teale-border">
+            {pendingClientAteliers.map(({ atelier, clientNom }) => (
+              <PendingAtelierRow key={atelier.id} atelier={atelier} clientNom={clientNom} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Filtres */}
       <div className="client-tabs">
@@ -216,5 +254,43 @@ export default function Demandes() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+// ─── Sous-composant : ligne demande workflow Atelier ──────────────────────
+
+function PendingAtelierRow({ atelier, clientNom }: { atelier: Atelier; clientNom: string }) {
+  const proposals = atelier.proposals.filter((p) => p.status === 'pending')
+  const since = (() => {
+    try { return format(parseISO(atelier.createdAt), 'd MMM', { locale: fr }) } catch { return '' }
+  })()
+  return (
+    <li>
+      <Link
+        to={`/client/${atelier.clientId}`}
+        className="flex items-center gap-3 px-5 py-3 hover:bg-cream transition-colors"
+      >
+        <div className="w-9 h-9 rounded-xl bg-status-risk-bg grid place-items-center text-base flex-shrink-0">
+          🧘
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <span className="font-semibold text-[14px] text-[#1A2433] truncate">{atelier.topic}</span>
+            <span className="text-[12px] text-ink-soft">·</span>
+            <span className="text-[12px] text-ink-soft">{clientNom}</span>
+          </div>
+          <div className="text-[11.5px] text-ink-muted mt-0.5">
+            {proposals.length} date{proposals.length > 1 ? 's' : ''} proposée{proposals.length > 1 ? 's' : ''}
+            {' · '}
+            Format {atelier.format} · {atelier.duration} min
+            {' · '}
+            Demandé le {since}
+          </div>
+        </div>
+        <span className="text-[12px] font-semibold text-[#1A2433] flex items-center gap-1 flex-shrink-0">
+          Traiter <ArrowRight className="h-3.5 w-3.5" />
+        </span>
+      </Link>
+    </li>
   )
 }

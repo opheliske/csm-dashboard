@@ -8,6 +8,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { ChurnCountdown } from '../components/ui/churn-countdown'
 import { RequestsTab } from '../components/client/tabs/RequestsTab'
+import { ClientChatPanel } from '../features/chat/ClientChatPanel'
+import { useUnreadCountFor } from '../features/chat/useClientChat'
 import { ClientPlanning } from '../features/planning/ClientPlanning'
 import { PhasePill } from '../components/ui/PhasePill'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog'
@@ -160,6 +162,7 @@ export default function ClientDetail() {
   } = useClients()
 
   const [editOpen, setEditOpen] = useState(false)
+  const unreadChatCount = useUnreadCountFor(id ?? '', 'csm')
 
   const client = getClient(id ?? '')
 
@@ -213,13 +216,13 @@ export default function ClientDetail() {
           </Link>
           {/* Bouton vue portail client */}
           <a
-            href={`/portail/${client.id}`}
+            href={`/portail/${client.id}/ateliers`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary text-sm"
           >
             <Eye className="h-4 w-4" />
-            Voir le portail client
+            Voir l'espace client →
           </a>
           {/* Bouton backoffice */}
           <a
@@ -309,6 +312,14 @@ export default function ClientDetail() {
               </span>
             )}
           </TabsTrigger>
+          <TabsTrigger value="messages" className="rounded-full data-[state=active]:bg-[#1A2433] data-[state=active]:text-white">
+            💬 Messages
+            {unreadChatCount > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-status-risk text-white text-[10px] font-bold px-1">
+                {unreadChatCount}
+              </span>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         {/* Onglet Planning */}
@@ -366,6 +377,20 @@ export default function ClientDetail() {
               />
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Onglet Messages */}
+        <TabsContent value="messages">
+          <div className="mb-3">
+            <h3 className="font-display font-bold text-xl flex items-center gap-2">
+              <span className="text-2xl">💬</span>
+              Messagerie
+            </h3>
+            <p className="text-[12.5px] text-ink-muted mt-1">
+              Conversation directe avec le contact référent du client. Le client voit ces messages dans son portail.
+            </p>
+          </div>
+          <ClientChatPanel client={client} viewMode="csm" />
         </TabsContent>
       </Tabs>
     </div>

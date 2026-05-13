@@ -1,45 +1,13 @@
-import { useCallback } from 'react'
-import { useLocalStorage } from './useLocalStorage'
-import { DEMO_KITS } from '../data/demoData'
-import type { CatalogueKit } from '../types'
-import { generateId } from '../lib/utils'
+import { useCommKits } from '../features/comm-kits/hooks/useCommKits'
 
-const STORAGE_KEY = 'teale_catalogue_kits'
-
+/**
+ * @deprecated — adapter de transition. Préférer `useCommKits()` directement.
+ *
+ * Ce hook délègue à `useCommKits` pour préserver les appels existants
+ * (`kits`, `getKit`) sans toucher tous les consommateurs en une fois.
+ * Le modèle retourné est désormais `CommKit` (et non plus l'ancien `CatalogueKit`).
+ */
 export function useCatalogueKits() {
-  const [kits, setKits] = useLocalStorage<CatalogueKit[]>(STORAGE_KEY, DEMO_KITS)
-
-  const getKit = useCallback(
-    (id: string) => kits.find((k) => k.id === id),
-    [kits]
-  )
-
-  const addKit = useCallback(
-    (data: Omit<CatalogueKit, 'id' | 'dateCreation'>) => {
-      const newKit: CatalogueKit = {
-        ...data,
-        id: generateId(),
-        dateCreation: new Date().toISOString().split('T')[0],
-      }
-      setKits((prev) => [...prev, newKit])
-      return newKit
-    },
-    [setKits]
-  )
-
-  const updateKit = useCallback(
-    (id: string, data: Partial<CatalogueKit>) => {
-      setKits((prev) => prev.map((k) => (k.id === id ? { ...k, ...data } : k)))
-    },
-    [setKits]
-  )
-
-  const deleteKit = useCallback(
-    (id: string) => {
-      setKits((prev) => prev.filter((k) => k.id !== id))
-    },
-    [setKits]
-  )
-
-  return { kits, getKit, addKit, updateKit, deleteKit }
+  const { kits, findById } = useCommKits()
+  return { kits, getKit: findById }
 }

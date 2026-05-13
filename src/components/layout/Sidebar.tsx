@@ -1,29 +1,48 @@
 import { NavLink, Link } from 'react-router-dom'
-import { LayoutDashboard, Users, BookOpen, Package, Inbox, Settings, CheckSquare } from 'lucide-react'
+import { Home, Users, BookOpen, Package, Inbox, Settings, CheckSquare } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useClients } from '../../hooks/useClients'
+import { useAteliers } from '../../hooks/useAteliers'
 import { useCsmProfile } from '../../hooks/useCsmProfile'
 
-const NAV_ITEMS = [
-  { to: '/',                    label: 'Dashboard',               icon: LayoutDashboard, end: true },
-  { to: '/clients',             label: 'Clients',                 icon: Users },
-  { to: '/taches',              label: 'Tâches',                  icon: CheckSquare },
-  { to: '/demandes',            label: 'Demandes',                icon: Inbox },
-  { to: '/catalogue/ateliers',  label: 'Catalogue ateliers',      icon: BookOpen },
-  { to: '/catalogue/kits',      label: 'Catalogue communication', icon: Package },
+const NAV_GROUPS = [
+  {
+    title: 'Espace de travail',
+    items: [
+      { to: '/',         label: 'Home',       icon: Home,        end: true },
+      { to: '/clients',  label: 'Mes comptes', icon: Users },
+      { to: '/taches',   label: 'Tâches',     icon: CheckSquare },
+      { to: '/demandes', label: 'Demandes',   icon: Inbox },
+    ],
+  },
+  {
+    title: 'Bibliothèques',
+    items: [
+      { to: '/catalogue/ateliers', label: 'Catalogue ateliers',   icon: BookOpen },
+      { to: '/kits',               label: 'Kits communication',   icon: Package },
+    ],
+  },
 ]
 
 export function Sidebar() {
   const { clients } = useClients()
+  const { ateliers } = useAteliers()
   const { profile, initials } = useCsmProfile()
 
-  const pendingRequests = clients.reduce(
+  const pendingLegacyRequests = clients.reduce(
     (sum, c) => sum + (c.atelierRequests ?? []).filter((r) => r.statut === 'demandé').length,
     0
   )
 
+  // Workflow Atelier : demandes client en attente d'action CSM
+  // = pending-date AND au moins une proposition client encore pending
+  const pendingClientAteliers = ateliers.filter((a) =>
+    a.status === 'pending-date'
+    && a.proposals.some((p) => p.proposedBy === 'client' && p.status === 'pending')
+  ).length
+
   const badges: Record<string, number> = {
-    '/demandes': pendingRequests,
+    '/demandes': pendingLegacyRequests + pendingClientAteliers,
   }
 
   return (
@@ -36,48 +55,52 @@ export function Sidebar() {
         <div className="text-[11px] text-ink-muted mt-1">CSM Dashboard</div>
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 flex flex-col gap-0.5 mt-6">
-        <p className="text-[10px] uppercase tracking-[0.1em] text-ink-muted font-semibold px-2.5 mb-1.5">
-          Navigation
-        </p>
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => {
-          const badge = badges[to]
-          return (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all',
-                  isActive
-                    ? 'bg-[#1A2433] text-white'
-                    : 'text-ink-soft hover:bg-[rgba(26,36,51,0.04)] hover:text-[#1A2433]'
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon className="h-4 w-4 opacity-85 shrink-0" />
-                  <span className="flex-1">{label}</span>
-                  {badge !== undefined && badge > 0 && (
-                    <span
-                      className={cn(
-                        'text-[10px] font-bold px-1.5 py-0.5 rounded-full',
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-status-risk-bg text-status-risk'
+      {/* Nav — groupée par section */}
+      <nav className="flex-1 flex flex-col gap-5 mt-6">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title} className="flex flex-col gap-0.5">
+            <p className="text-[10px] uppercase tracking-[0.1em] text-ink-muted font-semibold px-2.5 mb-1.5">
+              {group.title}
+            </p>
+            {group.items.map(({ to, label, icon: Icon, end }) => {
+              const badge = badges[to]
+              return (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all',
+                      isActive
+                        ? 'bg-[#1A2433] text-white'
+                        : 'text-ink-soft hover:bg-[rgba(26,36,51,0.04)] hover:text-[#1A2433]'
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon className="h-4 w-4 opacity-85 shrink-0" />
+                      <span className="flex-1">{label}</span>
+                      {badge !== undefined && badge > 0 && (
+                        <span
+                          className={cn(
+                            'text-[10px] font-bold px-1.5 py-0.5 rounded-full',
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-status-risk-bg text-status-risk'
+                          )}
+                        >
+                          {badge}
+                        </span>
                       )}
-                    >
-                      {badge}
-                    </span>
+                    </>
                   )}
-                </>
-              )}
-            </NavLink>
-          )
-        })}
+                </NavLink>
+              )
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Profil CSM (cliquable → /parametres) */}

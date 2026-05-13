@@ -166,7 +166,7 @@ export default function PortalPlan() {
                             {linkedKits.map((k) => (
                               <Link key={k!.id} to={`/portail/${client.id}/kits`} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-50 text-xs font-bold text-violet-700 hover:bg-violet-100">
                                 <Package className="h-3 w-3" />
-                                {k!.titre}
+                                {k!.title}
                               </Link>
                             ))}
                             {linkedAteliers.map((a) => (

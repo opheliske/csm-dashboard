@@ -237,7 +237,7 @@ export function ClientTimelineCard({ client }: ClientTimelineCardProps) {
       const d = parseISO(kp.datePartage)
       const kit = getKit(kp.kitId)
       all.push({
-        id: kp.id, date: d, type: 'kit', title: kit?.titre ?? 'Kit partagé',
+        id: kp.id, date: d, type: 'kit', title: kit?.title ?? 'Kit partagé',
         status: isAfter(d, today) ? 'future' : 'past',
       })
     })

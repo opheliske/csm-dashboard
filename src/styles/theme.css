@@ -166,3 +166,360 @@
 
 /* ─── KPI label dot ────────────────────────────────────────────────────────── */
 .kpi-label-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* ─── Right sidebar (Dashboard) ────────────────────────────────────────────── */
+
+/* Quick-add tâche : input + bouton + */
+.tasks-quick-add {
+  display: flex; align-items: center;
+  background: white;
+  border: 1px solid var(--teale-border);
+  border-radius: 10px;
+  padding: 4px 4px 4px 14px;
+  gap: 6px;
+  transition: border-color 0.15s;
+}
+.tasks-quick-add:focus-within { border-color: var(--teale-ink); }
+.tasks-quick-add input {
+  flex: 1; min-width: 0; border: none; outline: none;
+  background: transparent; font-size: 13px; color: var(--teale-ink);
+  font-family: inherit;
+}
+.tasks-quick-add input::placeholder { color: var(--teale-ink-muted); }
+.task-add-btn {
+  width: 26px; height: 26px;
+  border-radius: 999px;
+  background: var(--teale-ink); color: white;
+  display: grid; place-items: center;
+  font-size: 16px; line-height: 1;
+  border: none; cursor: pointer;
+  transition: background 0.15s;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+.task-add-btn:hover:not(:disabled) { background: #000; }
+.task-add-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* TaskRow */
+.task-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+  background: white;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 10px;
+  transition: border-color 0.15s;
+}
+.task-row:hover { border-color: var(--teale-border-strong); }
+.task-row[data-status="done"] .task-text { text-decoration: line-through; color: var(--teale-ink-muted); }
+.task-row[data-status="done"] { opacity: 0.6; }
+
+.task-checkbox {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--teale-border-strong);
+  border-radius: 4px;
+  background: white; cursor: pointer;
+  margin-top: 2px;
+  display: grid; place-items: center;
+  padding: 0;
+  transition: all 0.15s;
+}
+.task-checkbox:hover { border-color: var(--teale-ink); }
+.task-row[data-status="done"] .task-checkbox {
+  background: var(--teale-ink); border-color: var(--teale-ink);
+}
+.task-row[data-status="done"] .task-checkbox::after {
+  content: '✓'; color: white; font-size: 11px; font-weight: 700; line-height: 1;
+}
+
+.task-body { min-width: 0; }
+.task-text { font-size: 13px; color: var(--teale-ink); line-height: 1.35; }
+.task-row-meta {
+  font-size: 11.5px; color: var(--teale-ink-muted);
+  margin-top: 3px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+
+/* Tags priorité */
+.task-tag {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.task-tag.urgent { background: var(--status-risk-bg); color: var(--status-risk); }
+.task-tag.today  { background: var(--status-notice-bg); color: var(--status-notice); }
+
+/* Hover actions */
+.task-actions {
+  display: flex; gap: 2px;
+  opacity: 0; transition: opacity 0.15s;
+}
+.task-row:hover .task-actions,
+.task-row:focus-within .task-actions { opacity: 1; }
+.task-actions button {
+  background: transparent; border: none;
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  display: grid; place-items: center;
+  cursor: pointer;
+  color: var(--teale-ink-muted);
+  transition: background 0.15s, color 0.15s;
+}
+.task-actions button:hover { background: var(--teale-bg); color: var(--teale-ink); }
+.task-actions button.danger:hover { color: var(--status-risk); background: var(--status-risk-bg); }
+
+/* Activité — bullet 28x28 gradient soft */
+.feed-bullet {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 14px; line-height: 1;
+  background: var(--teale-gradient-soft);
+  flex-shrink: 0;
+}
+.activity-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+}
+.activity-text { font-size: 13px; color: var(--teale-ink); line-height: 1.4; }
+.activity-text strong { font-weight: 600; }
+.activity-time { font-size: 11px; color: var(--teale-ink-muted); margin-top: 2px; }
+
+/* ─── Section Prochains renouvellements (Dashboard) ───────────────────────── */
+
+.renewals-card {
+  background: white;
+  border: 1px solid var(--teale-border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* Stats header — 3 cellules */
+.renewals-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--teale-border);
+  background: var(--teale-bg);
+}
+.renew-stat {
+  padding: 16px 20px;
+  border-right: 1px solid var(--teale-border);
+}
+.renew-stat:last-child { border-right: none; }
+.renew-stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 24px; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1;
+  color: var(--teale-ink);
+}
+.renew-stat.warn .renew-stat-num    { color: var(--status-notice); }
+.renew-stat.success .renew-stat-num { color: var(--status-run); }
+.renew-stat-label {
+  font-size: 11px; color: var(--teale-ink-muted);
+  margin-top: 4px; font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Timeline body */
+.renewals-timeline { padding: 24px; }
+
+/* Zone labels — 3 zones */
+.zone-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.zone-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--teale-ink-muted);
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 4px;
+}
+.zone-label .count {
+  font-family: 'Fraunces', serif;
+  font-size: 13px; font-weight: 600;
+  background: var(--teale-bg);
+  padding: 2px 8px; border-radius: 999px;
+  color: var(--teale-ink-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.zone-label.imminent { color: var(--status-notice); }
+.zone-label.imminent .count { background: var(--status-notice-bg); color: var(--status-notice); }
+.zone-label.soon { color: var(--status-run); }
+.zone-label.soon .count { background: var(--status-run-bg); color: var(--status-run); }
+
+/* Track ribbon */
+.timeline-track {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 0 28px;
+  position: relative;
+}
+.track-segment.imminent { background: var(--status-notice); }
+.track-segment.soon     { background: var(--status-run); opacity: 0.55; }
+.track-segment.later    { background: var(--teale-bg); }
+
+.today-mark {
+  position: absolute;
+  left: 0;
+  top: -10px;
+  width: 2px; height: 25px;
+  background: var(--teale-ink);
+  z-index: 2;
+  margin-left: -1px;
+}
+.today-mark::before {
+  content: 'AUJ';
+  position: absolute;
+  top: -20px; left: 0; transform: translateX(0);
+  background: var(--teale-ink); color: white;
+  font-size: 9px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Pins layout — 3 zones */
+.renewals-pins {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.pins-zone {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+/* Renewal pin card */
+.renewal-pin {
+  flex: 1;
+  background: var(--teale-bg);
+  border-radius: 14px;
+  padding: 14px 12px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  border: 1.5px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  min-width: 0;
+}
+.renewal-pin:hover {
+  border-color: var(--teale-border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(26,36,51,0.08);
+}
+.renewal-pin.imminent { background: linear-gradient(160deg, #FFFAEC 0%, #F7EFD9 100%); }
+.renewal-pin.soon     { background: var(--status-run-bg); }
+
+.pin-avatar-circle {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: white;
+  display: grid; place-items: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 700; font-size: 13px;
+  color: var(--teale-ink);
+  border: 3px solid var(--teale-border-strong);
+  flex-shrink: 0;
+}
+.renewal-pin.imminent .pin-avatar-circle { border-color: var(--status-notice); }
+.renewal-pin.soon     .pin-avatar-circle { border-color: var(--status-run); }
+
+.pin-arr-big {
+  font-family: 'Fraunces', serif;
+  font-size: 18px; font-weight: 600;
+  line-height: 1; letter-spacing: -0.01em;
+  color: var(--teale-ink);
+}
+.pin-client {
+  font-size: 11.5px; color: var(--teale-ink-soft);
+  font-weight: 600; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pin-badge {
+  font-size: 9px; font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: white;
+}
+.renewal-pin.imminent .pin-badge { background: var(--status-notice); }
+.renewal-pin.soon     .pin-badge { background: var(--status-run); }
+.renewal-pin.later    .pin-badge { background: var(--teale-ink-muted); }
+
+.pin-date-text {
+  font-size: 10.5px; color: var(--teale-ink-muted);
+  font-weight: 500;
+}
+
+.pin-cta {
+  margin-top: auto;
+  padding: 6px 12px;
+  font-size: 11px; font-weight: 600;
+  background: white; color: var(--teale-ink);
+  border-radius: 999px;
+  border: 1px solid var(--teale-border-strong);
+  cursor: pointer; font-family: inherit;
+  width: 100%;
+  transition: all 0.15s;
+}
+.pin-cta:hover {
+  background: var(--teale-ink); color: white; border-color: var(--teale-ink);
+}
+
+.pin-empty {
+  padding: 20px 14px;
+  font-size: 11px;
+  color: var(--teale-ink-muted);
+  text-align: center;
+  background: var(--teale-bg);
+  border-radius: 14px;
+  border: 1px dashed var(--teale-border-strong);
+  width: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px;
+}
+.pin-empty-emoji { font-size: 18px; opacity: 0.4; }
+
+/* Empty state global (les 3 zones vides) */
+.renewals-empty-global {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--teale-ink-muted);
+  font-size: 13px;
+}
+.renewals-empty-global .emoji { font-size: 28px; display: block; margin-bottom: 8px; }
+
+/* Responsive : sous 760px, tout s'empile en 1 colonne */
+@media (max-width: 760px) {
+  .renewals-stats   { grid-template-columns: 1fr; }
+  .renew-stat       { border-right: none; border-bottom: 1px solid var(--teale-border); }
+  .renew-stat:last-child { border-bottom: none; }
+  .zone-labels,
+  .timeline-track,
+  .renewals-pins    { grid-template-columns: 1fr; }
+  .pins-zone        { flex-direction: column; }
+}

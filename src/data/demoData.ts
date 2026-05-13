@@ -1,4 +1,4 @@
-import type { Client, CatalogueKit, CatalogueAtelier } from '../types'
+import type { Client, CatalogueAtelier } from '../types'
 
 export const DEMO_CLIENTS: Client[] = [
   {
@@ -541,63 +541,6 @@ export const DEMO_CLIENTS: Client[] = [
   },
 ]
 
-export const DEMO_KITS: CatalogueKit[] = [
-  {
-    id: 'kit-1',
-    titre: 'Kit de lancement Teale',
-    description: 'Email de présentation de la plateforme Teale destiné à tous les collaborateurs pour le lancement.',
-    format: 'email',
-    thematique: 'Lancement',
-    cible: 'tous',
-    lien: 'https://teale.fr',
-    dateCreation: '2023-09-01',
-  },
-  {
-    id: 'kit-2',
-    titre: 'Guide collaborateur Teale',
-    description: 'PDF complet expliquant comment accéder et utiliser la plateforme Teale.',
-    format: 'PDF',
-    thematique: 'Onboarding',
-    cible: 'tous',
-    dateCreation: '2023-09-01',
-  },
-  {
-    id: 'kit-3',
-    titre: 'Vidéo de présentation 2 min',
-    description: 'Courte vidéo animée présentant Teale et ses bénéfices pour les collaborateurs.',
-    format: 'vidéo',
-    thematique: 'Sensibilisation',
-    cible: 'tous',
-    dateCreation: '2023-10-15',
-  },
-  {
-    id: 'kit-4',
-    titre: 'Kit relance 3 mois',
-    description: 'Email de relance avec témoignages collaborateurs, pour booster l\'activation après 3 mois.',
-    format: 'email',
-    thematique: 'Activation',
-    cible: 'salaries',
-    dateCreation: '2023-11-01',
-  },
-  {
-    id: 'kit-5',
-    titre: 'Webinaire découverte Teale',
-    description: 'Webinaire d\'1h pour présenter Teale aux collaborateurs et répondre à leurs questions.',
-    format: 'webinaire',
-    thematique: 'Lancement',
-    cible: 'tous',
-    dateCreation: '2024-01-15',
-  },
-  {
-    id: 'kit-6',
-    titre: 'Kit QBR — rapport d\'usage',
-    description: 'Template PDF pour présenter les métriques d\'usage lors des QBR avec les clients.',
-    format: 'PDF',
-    thematique: 'Reporting',
-    cible: 'codir',
-    dateCreation: '2024-03-01',
-  },
-]
 
 export const DEMO_ATELIERS: CatalogueAtelier[] = [
   {

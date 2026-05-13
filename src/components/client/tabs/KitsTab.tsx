@@ -5,7 +5,8 @@ import { Input } from '../../ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { formatDate } from '../../../lib/utils'
 import { useCatalogueKits } from '../../../hooks/useCatalogueKits'
-import type { KitPartage, Phase, Client, CatalogueKit, CibleKit, FormatKit } from '../../../types'
+import type { CommKit } from '../../../features/comm-kits/types'
+import type { KitPartage, Phase, Client, CibleKit, FormatKit } from '../../../types'
 
 const PHASES: Phase[] = ['Kickoff', 'Onboarding', 'Run', 'Renew']
 
@@ -40,7 +41,7 @@ function SelectKitModal({ open, onClose, onSave, currentPhase }: {
 }) {
   const { kits } = useCatalogueKits()
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState<CatalogueKit | null>(null)
+  const [selected, setSelected] = useState<CommKit | null>(null)
   const [form, setForm] = useState({
     canal: 'Email',
     datePartage: new Date().toISOString().split('T')[0],
@@ -51,7 +52,7 @@ function SelectKitModal({ open, onClose, onSave, currentPhase }: {
   })
 
   const filtered = kits.filter(
-    (k) => k.titre.toLowerCase().includes(search.toLowerCase()) ||
+    (k) => k.title.toLowerCase().includes(search.toLowerCase()) ||
       k.thematique.toLowerCase().includes(search.toLowerCase())
   )
 
@@ -79,24 +80,23 @@ function SelectKitModal({ open, onClose, onSave, currentPhase }: {
         <div className="space-y-3">
           <Input className="rounded-xl" placeholder="Rechercher par titre ou thématique..." value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
-            {filtered.map((kit) => {
-              const cible = CIBLES.find((c) => c.value === (kit.cible ?? 'tous'))
-              return (
-                <button key={kit.id} type="button" onClick={() => setSelected(kit)}
-                  className={`w-full text-left rounded-xl border p-3 transition-all hover:bg-cream ${selected?.id === kit.id ? 'border-[#1A2433] bg-cream' : 'border-teale-border bg-white'}`}>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-bold text-ink-900">{kit.titre}</p>
-                      <p className="text-xs text-ink-300 mt-0.5">{kit.description}</p>
-                    </div>
-                    <div className="flex gap-1 shrink-0">
-                      <span className="text-xs rounded-full bg-white/60 px-2 py-0.5 text-ink-500">{kit.format}</span>
-                      {cible && <span className="text-xs rounded-full bg-white/60 px-2 py-0.5 text-ink-500">{cible.emoji} {cible.label}</span>}
-                    </div>
+            {filtered.map((kit) => (
+              <button key={kit.id} type="button" onClick={() => setSelected(kit)}
+                className={`w-full text-left rounded-xl border p-3 transition-all hover:bg-cream ${selected?.id === kit.id ? 'border-[#1A2433] bg-cream' : 'border-teale-border bg-white'}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold text-ink-900">{kit.title}</p>
+                    <p className="text-xs text-ink-300 mt-0.5">{kit.shortDescription}</p>
                   </div>
-                </button>
-              )
-            })}
+                  <div className="flex gap-1 shrink-0">
+                    {kit.formats[0] && (
+                      <span className="text-xs rounded-full bg-white/60 px-2 py-0.5 text-ink-500">{kit.formats[0]}</span>
+                    )}
+                    <span className="text-xs rounded-full bg-white/60 px-2 py-0.5 text-ink-500">{kit.thematique}</span>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
 
           {selected && (
@@ -170,22 +170,22 @@ export function KitsTab({ client, onAddKit, onDeleteKit }: KitsTabProps) {
 
   function handleDownload(kit: ReturnType<typeof getKit>, kp: KitPartage) {
     if (!kit) return
-    const cible = CIBLES.find((c) => c.value === (kp.cible ?? kit.cible ?? 'tous'))
+    const cible = CIBLES.find((c) => c.value === (kp.cible ?? 'tous'))
     const content = [
-      `# ${kit.titre}`,
-      `Format : ${kp.formatEnvoi ?? kit.format} | Audience : ${cible?.label ?? 'Tous'}`,
+      `# ${kit.title}`,
+      `Format : ${kp.formatEnvoi ?? kit.formats[0] ?? 'email'} | Audience : ${cible?.label ?? 'Tous'}`,
       `Partagé le : ${formatDate(kp.datePartage)} | Canal : ${kp.canal}`,
       kp.dateEnvoiPlanifie ? `Envoi planifié le : ${formatDate(kp.dateEnvoiPlanifie)}` : '',
       '',
-      kit.description,
+      kit.shortDescription,
       '',
-      kit.contenu ?? '',
+      kit.files[0]?.copyableContent ?? '',
     ].filter(Boolean).join('\n')
     const blob = new Blob([content], { type: 'text/plain' })
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')
     a.href     = url
-    a.download = `${kit.titre.replace(/\s+/g, '_')}.txt`
+    a.download = `${kit.title.replace(/\s+/g, '_')}.txt`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -211,20 +211,21 @@ export function KitsTab({ client, onAddKit, onDeleteKit }: KitsTabProps) {
         <div className="space-y-3">
           {sorted.map((kp) => {
             const kit   = getKit(kp.kitId)
-            const cible = CIBLES.find((c) => c.value === (kp.cible ?? kit?.cible ?? 'tous'))
+            const cible = CIBLES.find((c) => c.value === (kp.cible ?? 'tous'))
+            const externalHref = kit?.files[0]?.fileUrl
             return (
               <div key={kp.id} className="group rounded-xl border border-teale-border bg-white p-4 hover:bg-cream transition-all">
                 <div className="flex items-start gap-3">
                   <Package className="h-4 w-4 text-status-info shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-ink-900 truncate">{kit?.titre ?? 'Kit inconnu'}</p>
+                    <p className="text-sm font-bold text-ink-900 truncate">{kit?.title ?? 'Kit inconnu'}</p>
                     <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                       {cible && (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${CIBLE_STYLE[cible.value]}`}>
                           {cible.emoji} {cible.label}
                         </span>
                       )}
-                      <span className="text-xs text-ink-300">{kp.formatEnvoi ?? kit?.format ?? 'email'}</span>
+                      <span className="text-xs text-ink-300">{kp.formatEnvoi ?? kit?.formats[0] ?? 'email'}</span>
                       <span className="text-xs text-ink-300">· {kp.canal}</span>
                       <span className="text-xs text-ink-300">· {kp.phase}</span>
                     </div>
@@ -243,8 +244,8 @@ export function KitsTab({ client, onAddKit, onDeleteKit }: KitsTabProps) {
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    {kit?.lien && (
-                      <a href={kit.lien} target="_blank" rel="noopener noreferrer"
+                    {externalHref && (
+                      <a href={externalHref} target="_blank" rel="noopener noreferrer"
                         className="p-1.5 rounded-xl hover:bg-white/60 text-ink-300 hover:text-ink-700">
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>

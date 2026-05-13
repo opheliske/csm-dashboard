@@ -5,8 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import type { Client, FormuleTeale, ClientLicenses, ClientTokens, ModulesTeale } from '../../types'
 
 // =============================================================================
-// EditClientDataDialog — édition des données financières / produits / formule
-// d'un client (ARR, licences, tokens, formule, modules, ltPerUser, activation)
+// EditClientDataDialog — édition complète d'un client.
+// Sections : Identité · Contrat · Financier · Licences · Tokens · Formule & modules · Performance.
 // =============================================================================
 
 interface EditClientDataDialogProps {
@@ -20,32 +20,55 @@ const FORMULES: FormuleTeale[] = ['Holistique', 'Tokens', 'Digital']
 const TOKEN_UNITS: Array<'LT' | 'tokens'> = ['LT', 'tokens']
 
 interface FormState {
+  // Identité
+  nom: string
+  secteur: string
+  nbCollaborateurs: string
+  // Contrat
+  dateDebutContrat: string
+  dateFinContrat: string
+  dateChurnNotice: string
+  // Financier
   arr: string
+  // Licences
   licUsed: string
   licTotal: string
+  // Tokens
   tkConsumed: string
   tkAllocated: string
   tkUnit: 'LT' | 'tokens'
   ltPerUser: string
+  // Formule + modules
   formule: FormuleTeale
   joy: boolean
   callOrientation: boolean
   pulse: boolean
+  // Performance
+  activationRate: string
+  healthScore: string
 }
 
 function buildState(client: Client | null): FormState {
   return {
-    arr:            client?.arr != null ? String(client.arr) : '',
-    licUsed:        client?.licenses?.used != null ? String(client.licenses.used) : '',
-    licTotal:       client?.licenses?.total != null ? String(client.licenses.total) : '',
-    tkConsumed:     client?.tokens?.consumed != null ? String(client.tokens.consumed) : '',
-    tkAllocated:    client?.tokens?.allocated != null ? String(client.tokens.allocated) : '',
-    tkUnit:         client?.tokens?.unit ?? 'LT',
-    ltPerUser:      client?.ltPerUser != null ? String(client.ltPerUser) : '',
-    formule:        client?.formule ?? 'Holistique',
-    joy:             client?.modules?.joy ?? false,
-    callOrientation: client?.modules?.callOrientation ?? false,
-    pulse:           client?.modules?.pulse ?? false,
+    nom:              client?.nom ?? '',
+    secteur:          client?.secteur ?? '',
+    nbCollaborateurs: client?.nbCollaborateurs != null ? String(client.nbCollaborateurs) : '',
+    dateDebutContrat: client?.dateDebutContrat ?? '',
+    dateFinContrat:   client?.dateFinContrat ?? '',
+    dateChurnNotice:  client?.dateChurnNotice ?? '',
+    arr:              client?.arr != null ? String(client.arr) : '',
+    licUsed:          client?.licenses?.used != null ? String(client.licenses.used) : '',
+    licTotal:         client?.licenses?.total != null ? String(client.licenses.total) : '',
+    tkConsumed:       client?.tokens?.consumed != null ? String(client.tokens.consumed) : '',
+    tkAllocated:      client?.tokens?.allocated != null ? String(client.tokens.allocated) : '',
+    tkUnit:           client?.tokens?.unit ?? 'LT',
+    ltPerUser:        client?.ltPerUser != null ? String(client.ltPerUser) : '',
+    formule:          client?.formule ?? 'Holistique',
+    joy:              client?.modules?.joy ?? false,
+    callOrientation:  client?.modules?.callOrientation ?? false,
+    pulse:            client?.modules?.pulse ?? false,
+    activationRate:   client?.activationRate != null ? String(client.activationRate) : '',
+    healthScore:      client?.healthScore != null ? String(client.healthScore) : '',
   }
 }
 
@@ -65,6 +88,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
     if (!client) return
 
     const arr = parseNumber(form.arr)
+    const nbCollaborateurs = parseNumber(form.nbCollaborateurs)
     const licenses: ClientLicenses | undefined = (
       form.licUsed === '' && form.licTotal === ''
         ? undefined
@@ -88,14 +112,28 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
       callOrientation: form.callOrientation,
       pulse: form.pulse,
     }
+    const activationRate = parseNumber(form.activationRate)
+    const healthScore = parseNumber(form.healthScore)
 
     onSave({
+      // Identité
+      nom: form.nom.trim() || client.nom,
+      secteur: form.secteur.trim(),
+      nbCollaborateurs: nbCollaborateurs ?? client.nbCollaborateurs,
+      // Contrat
+      dateDebutContrat: form.dateDebutContrat || client.dateDebutContrat,
+      dateFinContrat:   form.dateFinContrat   || client.dateFinContrat,
+      dateChurnNotice:  form.dateChurnNotice  || undefined,
+      // Financier / produits
       arr,
       licenses,
       tokens,
       ltPerUser,
       formule: form.formule,
       modules,
+      // Performance
+      activationRate,
+      healthScore,
     })
   }
 
@@ -103,7 +141,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display font-semibold text-xl">
             Modifier les informations · {client.nom}
@@ -111,11 +149,72 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          {/* ── Identité ───────────────────────────────────────────────── */}
+          <Section title="Identité">
+            <Field label="Nom de l'entreprise">
+              <Input
+                className="rounded-xl"
+                value={form.nom}
+                onChange={(e) => update('nom', e.target.value)}
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Secteur">
+                <Input
+                  className="rounded-xl"
+                  placeholder="Technologie, Santé, Industrie…"
+                  value={form.secteur}
+                  onChange={(e) => update('secteur', e.target.value)}
+                />
+              </Field>
+              <Field label="Nb collaborateurs">
+                <Input
+                  className="rounded-xl"
+                  type="number"
+                  min={0}
+                  placeholder="320"
+                  value={form.nbCollaborateurs}
+                  onChange={(e) => update('nbCollaborateurs', e.target.value)}
+                />
+              </Field>
+            </div>
+          </Section>
+
+          {/* ── Contrat ────────────────────────────────────────────────── */}
+          <Section title="Contrat">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Date début">
+                <Input
+                  className="rounded-xl"
+                  type="date"
+                  value={form.dateDebutContrat}
+                  onChange={(e) => update('dateDebutContrat', e.target.value)}
+                />
+              </Field>
+              <Field label="Date fin (renouvellement)">
+                <Input
+                  className="rounded-xl"
+                  type="date"
+                  value={form.dateFinContrat}
+                  onChange={(e) => update('dateFinContrat', e.target.value)}
+                />
+              </Field>
+            </div>
+            <Field label="Date de churn notice (sinon calculée à fin de contrat – 90 j)">
+              <Input
+                className="rounded-xl"
+                type="date"
+                value={form.dateChurnNotice}
+                onChange={(e) => update('dateChurnNotice', e.target.value)}
+              />
+            </Field>
+          </Section>
+
           {/* ── Financier ──────────────────────────────────────────────── */}
           <Section title="Financier">
             <Field label="ARR (€)">
               <Input
-                className="rounded-full"
+                className="rounded-xl"
                 type="number"
                 min={0}
                 placeholder="42000"
@@ -130,7 +229,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
             <div className="grid grid-cols-2 gap-3">
               <Field label="Utilisées">
                 <Input
-                  className="rounded-full"
+                  className="rounded-xl"
                   type="number"
                   min={0}
                   placeholder="320"
@@ -140,7 +239,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
               </Field>
               <Field label="Total contractuel">
                 <Input
-                  className="rounded-full"
+                  className="rounded-xl"
                   type="number"
                   min={0}
                   placeholder="350"
@@ -156,7 +255,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
             <div className="grid grid-cols-3 gap-3">
               <Field label="Consommés">
                 <Input
-                  className="rounded-full"
+                  className="rounded-xl"
                   type="number"
                   min={0}
                   value={form.tkConsumed}
@@ -165,7 +264,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
               </Field>
               <Field label="Alloués">
                 <Input
-                  className="rounded-full"
+                  className="rounded-xl"
                   type="number"
                   min={0}
                   value={form.tkAllocated}
@@ -174,7 +273,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
               </Field>
               <Field label="Unité">
                 <Select value={form.tkUnit} onValueChange={(v) => update('tkUnit', v as 'LT' | 'tokens')}>
-                  <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {TOKEN_UNITS.map((u) => (
                       <SelectItem key={u} value={u}>{u}</SelectItem>
@@ -185,7 +284,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
             </div>
             <Field label="LT par personne / an (info Holistique)">
               <Input
-                className="rounded-full"
+                className="rounded-xl"
                 type="number"
                 min={0}
                 placeholder="50"
@@ -199,7 +298,7 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
           <Section title="Formule & modules">
             <Field label="Formule contractuelle">
               <Select value={form.formule} onValueChange={(v) => update('formule', v as FormuleTeale)}>
-                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {FORMULES.map((f) => (
                     <SelectItem key={f} value={f}>{f}</SelectItem>
@@ -209,21 +308,37 @@ export function EditClientDataDialog({ open, client, onClose, onSave }: EditClie
             </Field>
 
             <div className="space-y-2">
-              <ModuleCheckbox
-                label="JOY déployé"
-                checked={form.joy}
-                onChange={(v) => update('joy', v)}
-              />
-              <ModuleCheckbox
-                label="Call d'orientation"
-                checked={form.callOrientation}
-                onChange={(v) => update('callOrientation', v)}
-              />
-              <ModuleCheckbox
-                label="Pulse"
-                checked={form.pulse}
-                onChange={(v) => update('pulse', v)}
-              />
+              <ModuleCheckbox label="JOY déployé"        checked={form.joy} onChange={(v) => update('joy', v)} />
+              <ModuleCheckbox label="Call d'orientation" checked={form.callOrientation} onChange={(v) => update('callOrientation', v)} />
+              <ModuleCheckbox label="Pulse"              checked={form.pulse} onChange={(v) => update('pulse', v)} />
+            </div>
+          </Section>
+
+          {/* ── Performance ────────────────────────────────────────────── */}
+          <Section title="Performance">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Taux d'activation (%)">
+                <Input
+                  className="rounded-xl"
+                  type="number"
+                  min={0}
+                  max={100}
+                  placeholder="38"
+                  value={form.activationRate}
+                  onChange={(e) => update('activationRate', e.target.value)}
+                />
+              </Field>
+              <Field label="Health score (0-100)">
+                <Input
+                  className="rounded-xl"
+                  type="number"
+                  min={0}
+                  max={100}
+                  placeholder="75"
+                  value={form.healthScore}
+                  onChange={(e) => update('healthScore', e.target.value)}
+                />
+              </Field>
             </div>
           </Section>
 

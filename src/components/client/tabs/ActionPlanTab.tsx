@@ -121,7 +121,7 @@ function ActionFormModal({ open, onClose, onSave, initial, phase }: {
                 <label key={k.id} className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer">
                   <input type="checkbox" checked={form.kitIds.includes(k.id)} onChange={() => toggleKit(k.id)} />
                   <Package className="h-3 w-3 text-violet-500" />
-                  <span className="text-sm">{k.titre}</span>
+                  <span className="text-sm">{k.title}</span>
                 </label>
               ))}
             </div>
@@ -227,7 +227,7 @@ export function ActionPlanTab({ items, phase, onAdd, onUpdate, onDelete }: {
                           {linkedKits.map((k) => (
                             <span key={k!.id} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 text-[10px] font-bold text-violet-700">
                               <Package className="h-2.5 w-2.5" />
-                              {k!.titre}
+                              {k!.title}
                             </span>
                           ))}
                           {linkedAteliers.map((a) => (

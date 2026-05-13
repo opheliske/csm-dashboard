@@ -89,27 +89,18 @@ function KpiCard({ label, value, trend, tone, trendTone, alert, tooltip }: KpiCa
 interface KpiGridProps {
   total: number
   churnSoon: number
-  upsellCount: number
-  upsellAmountK: number
 }
 
-export function KpiGrid({ total, churnSoon, upsellCount, upsellAmountK }: KpiGridProps) {
+export function KpiGrid({ total, churnSoon }: KpiGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2">
       <KpiCard
         label="Clients suivis"
         value={total}
         trend={`${total} compte${total > 1 ? 's' : ''} en accompagnement`}
         tone="success"
       />
-      <KpiCard label="Churn < 30j" value={churnSoon} trend="à prioriser" tone="warn" />
-      <KpiCard
-        label="Upsell en cours"
-        value={upsellCount}
-        trend={`+${upsellAmountK} k€ en vue`}
-        tone="success"
-        trendTone="success"
-      />
+      <KpiCard label="Churn notice < 30j" value={churnSoon} trend="à prioriser" tone="warn" />
     </div>
   )
 }

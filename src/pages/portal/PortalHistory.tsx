@@ -47,7 +47,7 @@ export default function PortalHistory() {
       id: kp.id,
       type: 'kit',
       date: kp.datePartage,
-      title: kit?.titre ?? 'Kit de communication',
+      title: kit?.title ?? 'Kit de communication',
       detail: `Diffusé via ${kp.canal}`,
     })
   })
